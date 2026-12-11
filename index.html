@@ -38,8 +38,8 @@ button.on{background:#c81d25;border-color:#c81d25;color:#fff;font-weight:600}
 .banner h1{margin:0;font-size:26px;font-weight:800;letter-spacing:2px;line-height:1.2}
 .banner .sub{margin-top:4px;font-size:12px;opacity:.92}
 .tbl-scroll{flex:1;min-height:0;overflow:auto}
-table{width:max-content;min-width:100%;border-collapse:collapse;table-layout:auto;font-size:26px;background:rgba(255,255,255,.55)}
-th,td{border:1px solid var(--line);text-align:center;padding:0 6px;height:56px;line-height:1;min-width:54px}
+table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:26px;background:rgba(255,255,255,.55)}
+th,td{border:1px solid var(--line);text-align:center;padding:0 1px;height:56px;line-height:1;min-width:0;overflow:hidden}
 thead th{background:var(--hd);color:#334155;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1px solid var(--grp)}
 thead tr.sub-th th{background:#f7f8fa;color:#64748b;font-weight:500;font-size:20px;height:40px;top:56px;z-index:5}
 
@@ -177,6 +177,49 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   .bottom-row .pool-label,.bottom-row .lb-title,.prize-row .prize-part{font-size:27px}
   .bottom-row .pool-amount{font-size:34px}
   .ball{width:51px;height:51px;line-height:51px;font-size:24px}
+}
+
+/* ---- 2026-12-11 电视宽度适配：表格宽度自适应屏幕，不再被切到外面 ---- */
+/* 旋转后竖屏布局宽度 = 视口高度(vh)，字号按 vh 算：1080p 电视号码约 15px、2K 约 20px、4K 约 26px，仍比原来 12px 那档大 */
+.tbl-scroll{overflow-x:hidden;overflow-y:auto}
+table{width:100% !important;min-width:0 !important;table-layout:fixed !important}
+th,td{min-width:0 !important;padding:0 1px !important}
+.col-is{width:70px !important}
+.col-dt{width:52px !important}
+.col-wk{width:30px !important}
+.col-dt,.col-wk{font-size:clamp(11px,1.3vh,20px) !important}
+table,.lim-30 table,.lim-50 table,.lim-70 table,.lim-100 table{font-size:clamp(12px,1.4vh,24px) !important}
+.num,.dlt-r,.dlt-b,.lim-30 .num,.lim-30 .dlt-r,.lim-30 .dlt-b,.lim-50 .num,.lim-50 .dlt-r,.lim-50 .dlt-b,.lim-70 .num,.lim-70 .dlt-r,.lim-70 .dlt-b,.lim-100 .num,.lim-100 .dlt-r,.lim-100 .dlt-b{font-size:clamp(12px,1.4vh,26px) !important}
+thead tr.sub-th th,.lim-30 thead tr.sub-th th,.lim-50 thead tr.sub-th th,.lim-70 thead tr.sub-th th,.lim-100 thead tr.sub-th th{font-size:clamp(10px,1.15vh,18px) !important}
+/* 七星彩 75 列最宽，字再收一档，避免两位数 10-14 被切 */
+.game-qxc th,.game-qxc td{padding:0 !important}
+.game-qxc .num{font-size:clamp(9px,.95vh,16px) !important}
+/* 小屏电视（720p）：期号/日期/周再收窄 */
+@media (max-height:800px){
+  .col-is{width:56px !important}
+  .col-dt{width:44px !important}
+  .col-wk{width:26px !important}
+  .num,.dlt-r,.dlt-b{font-size:11px !important}
+}
+/* ---- 顶栏：收紧间距，更新时间可省略，旋转/全屏按钮完整显示 ---- */
+.topbar{flex-wrap:nowrap !important;padding:8px 10px !important;gap:6px !important}
+.topbar .sp{flex:1;min-width:0}
+.topbar .upd{flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.topbar .brand{flex-shrink:0}
+.ctl-row{gap:6px !important;flex-shrink:0}
+.ctl-row button,.ctl-row select{flex-shrink:0}
+.topbar button{padding:5px 8px !important}
+#periodSel,#gameSel{padding:5px 6px !important;max-width:150px}
+/* ---- 手机窄屏：恢复横向滚动，字保持原来那档 ---- */
+@media (max-width:768px){
+  .topbar{flex-wrap:wrap !important}
+  .tbl-scroll{overflow-x:auto !important}
+  table{width:max-content !important;min-width:100%;table-layout:auto !important}
+  th,td{min-width:26px !important;padding:0 6px !important}
+  .col-is{width:110px !important}
+  .col-dt{width:92px !important}
+  .col-wk{width:56px !important}
+  .num,.dlt-r,.dlt-b{font-size:16px !important}
 }
 </style>
 </head>
@@ -337,7 +380,7 @@ function bottomHtml(){
 
 function render(){
   const card = document.getElementById("card");
-  card.className = "card lim-" + LIMIT;
+  card.className = "card lim-" + LIMIT + " game-" + CUR;
   if(!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length){
     card.innerHTML = `<div class="empty">暂无 ${CFG[CUR].name} 数据</div>`;
     return;
@@ -444,7 +487,7 @@ const NAV_ELS = [
   document.getElementById("rot"),
   document.getElementById("fs")
 ];
-let navIdx = 0, pickerOpen = false, pickerOrig = "";
+let navIdx = 0, pickerOpen = false, pickerOrig = "", nativePickerOpen = false;
 function setNavFocus(i){
   navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
   NAV_ELS.forEach((el, j) => el.classList.toggle("remote-focus", j === navIdx));
@@ -464,6 +507,21 @@ function closePicker(apply){
   }
   setNavFocus(navIdx);
 }
+// 遥控器打开下拉框：优先调原生下拉框（showPicker），和鼠标/触摸走同一套原生选单；
+// 老电视不支持 showPicker 时再落到自定义选单模式
+function openSelect(el){
+  if(el.tagName !== "SELECT") return false;
+  if(typeof el.showPicker === "function"){
+    try {
+      el.focus({preventScroll:true});
+      el.showPicker();
+      nativePickerOpen = true;
+      return true;
+    } catch(e) { /* 不支持或被拦截，走自定义选单 */ }
+  }
+  return false;
+}
+
 function openPicker(){
   const el = NAV_ELS[navIdx];
   pickerOrig = el.value;
@@ -480,6 +538,13 @@ NAV_ELS.forEach((el, i) => {
   el.addEventListener("focusout", () => {
     if(document.activeElement !== el) el.classList.remove("remote-focus");
   });
+});
+// 下拉框原生选单状态：鼠标/触摸点开，或遥控器调 showPicker 打开后，方向键/确定键交给浏览器原生处理
+NAV_ELS.forEach((el) => {
+  if(el.tagName !== "SELECT") return;
+  el.addEventListener("click", () => { nativePickerOpen = true; });
+  el.addEventListener("change", () => { nativePickerOpen = false; pickerOpen = false; el.classList.remove("picker-open"); });
+  el.addEventListener("blur", () => { nativePickerOpen = false; });
 });
 document.addEventListener("keydown", (e) => {
   const k = e.key || "";
@@ -505,6 +570,11 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault(); return;
   }
   if(isFs()) startHideTimer();
+  // 原生下拉框打开时：方向键/确定键/返回键都交给浏览器原生选单处理，不拦截、不抢焦点
+  if(nativePickerOpen){
+    if(isBack) nativePickerOpen = false;
+    return;
+  }
   if(isBack){
     if(pickerOpen){ closePicker(false); e.preventDefault(); }
     else if(isFs()){ document.exitFullscreen?.(); e.preventDefault(); }
@@ -523,7 +593,7 @@ document.addEventListener("keydown", (e) => {
   else if(isRight || isDown){ setNavFocus(navIdx + 1); e.preventDefault(); }
   else if(isEnter || isSpace){
     const el = NAV_ELS[navIdx];
-    if(el.tagName === "SELECT") openPicker();
+    if(el.tagName === "SELECT"){ if(!openSelect(el)) openPicker(); }
     else el.click();
     e.preventDefault();
   }
