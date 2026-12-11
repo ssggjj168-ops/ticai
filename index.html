@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#f2f4f8;--card:#ffffff;--fg:#1f2937;--mut:#7c8594;
-  --line:#eaeef4;--grp:#d5dce6;--zone:#b8c2d0;--hd:#f4f6f9;--side:#f8f9fb;--stripe:#fafbfe;
+  --line:#e6ebf2;--grp:#cfd7e3;--zone:#b5c0cf;--hd:#f4f6f9;--side:#f8f9fb;
   --red:#dc2626;--blue:#1d4ed8;--green:#258e1c;--orange:#d97706;--purple:#7c3aed;
 }
 *{box-sizing:border-box}
@@ -34,24 +34,27 @@ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;back
 th,td{border:1px solid var(--line);text-align:center;padding:0;height:25px;line-height:1}
 thead th{background:var(--hd);color:#334155;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1px solid var(--grp)}
 thead tr.sub-th th{background:#f7f8fa;color:#64748b;font-weight:500;font-size:11px;height:21px;top:25px;z-index:5}
-thead th.front-hd{background:#fdf2f2;color:#b91c1c}
-thead tr.sub-th th.front-sub{background:#fef7f7;color:#9f4a4a}
-thead th.back-hd{background:#eff6ff;color:#1d4ed8}
-thead tr.sub-th th.back-sub{background:#f5f9ff;color:#4b6fa5}
+
+/* 各区域轻底色：轻暖杏 / 轻冰蓝 / 轻薄荷绿 / 轻鹅黄 / 轻丁香紫 */
+thead th.zh0{background:#fdf3e3}thead tr.sub-th th.zs0{background:#fef8ed;color:#8c6844}
+thead th.zh1{background:#ebf3ff}thead tr.sub-th th.zs1{background:#f3f8ff;color:#4a6b9c}
+thead th.zh2{background:#e7f8ec}thead tr.sub-th th.zs2{background:#f1faf3;color:#3d7a4f}
+thead th.zh3{background:#fbf5d9}thead tr.sub-th th.zs3{background:#fdfae9;color:#8a7230}
+thead th.zh4{background:#f1ebff}thead tr.sub-th th.zs4{background:#f7f3ff;color:#6b529c}
+
 tbody td.side{background:var(--side)}
-tbody tr:nth-child(even) td{background:var(--stripe)}
-tbody tr:nth-child(even) td.side{background:#f3f5f8}
-tbody td.front{background:#fffafa}
-tbody tr:nth-child(even) td.front{background:#fff4f4}
-tbody td.back{background:#f6faff}
-tbody tr:nth-child(even) td.back{background:#eef5ff}
+tbody tr:nth-child(even) td.side{background:#f2f4f8}
+tbody td.z0{background:#fff9f0}tbody tr:nth-child(even) td.z0{background:#fff3e2}
+tbody td.z1{background:#f4f8ff}tbody tr:nth-child(even) td.z1{background:#eaf2ff}
+tbody td.z2{background:#f2fbf4}tbody tr:nth-child(even) td.z2{background:#e6f7ea}
+tbody td.z3{background:#fefcf0}tbody tr:nth-child(even) td.z3{background:#fcf7df}
+tbody td.z4{background:#f8f5ff}tbody tr:nth-child(even) td.z4{background:#f0eaff}
+
 tbody tr.g5 td{border-bottom:1px solid var(--grp)}
 .col-is{width:54px;font-weight:700;color:#334155}
 .col-dt{width:46px;color:#475569;font-size:11px}
 .col-wk{width:28px;color:var(--mut);font-size:11px}
 .zone-sep{border-left:1.5px solid var(--zone) !important}
-.grp-even{background-color:#f8fafd}
-tbody tr:nth-child(even) td.grp-even{background-color:#f1f5fb}
 .num,.dlt-r,.dlt-b{font-weight:700;font-size:12.5px}
 .dlt-r,.t0{color:var(--red)}
 .dlt-b,.t1{color:var(--blue)}
@@ -171,11 +174,11 @@ function render(){
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="col-dt">日期</th>
         <th rowspan="2" class="col-wk">周</th>
-        <th colspan="35" class="zone-sep front-hd">前区号码分布</th>
-        <th colspan="12" class="zone-sep back-hd">后区号码分布</th>
+        <th colspan="35" class="zone-sep zh0 t0">前区号码分布</th>
+        <th colspan="12" class="zone-sep zh1 t1">后区号码分布</th>
       </tr><tr class="sub-th">`;
-    for(let i=1;i<=35;i++) h += `<th class="front-sub ${i===1?'zone-sep':''}">${i}</th>`;
-    for(let i=1;i<=12;i++) h += `<th class="back-sub ${i===1?'zone-sep':''}">${i}</th>`;
+    for(let i=1;i<=35;i++) h += `<th class="zs0 ${i===1?'zone-sep':''}">${i}</th>`;
+    for(let i=1;i<=12;i++) h += `<th class="zs1 ${i===1?'zone-sep':''}">${i}</th>`;
     h += `</tr></thead><tbody>`;
     list.forEach((r, idx) => {
       const f = fmtDate(r.d);
@@ -184,17 +187,17 @@ function render(){
       const c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
       h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
       for(let i=1;i<=35;i++){
-        h += `<td class="front ${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="z0 ${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       for(let i=1;i<=12;i++){
-        h += `<td class="back ${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="z1 ${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
       h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
-      for(let i=1;i<=35;i++) h += `<td class="front ${i===1?'zone-sep':''}"></td>`;
-      for(let i=1;i<=12;i++) h += `<td class="back ${i===1?'zone-sep':''}"></td>`;
+      for(let i=1;i<=35;i++) h += `<td class="z0 ${i===1?'zone-sep':''}"></td>`;
+      for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
     h += `</tbody></table></div>`;
@@ -208,15 +211,15 @@ function render(){
         <th rowspan="2" class="col-dt">日期</th>
         <th rowspan="2" class="col-wk">周</th>`;
     cfg.labels.forEach((lb, gi) => {
-      const cls = isQxc ? "t1" : ("t" + (gi % 5));
-      const bg = (gi % 2 === 1) ? "grp-even" : "";
-      h += `<th colspan="${cfg.max[gi]+1}" class="zone-sep ${cls} ${bg}">${lb}</th>`;
+      const zi = isQxc ? (gi % 2) : (gi % 5);
+      const cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
+      h += `<th colspan="${cfg.max[gi]+1}" class="zone-sep zh${zi} ${cls}">${lb}</th>`;
     });
     h += `</tr><tr class="sub-th">`;
     cfg.max.forEach((mx, gi) => {
-      const bg = (gi % 2 === 1) ? "grp-even" : "";
+      const zi = isQxc ? (gi % 2) : (gi % 5);
       for(let v=0;v<=mx;v++){
-        h += `<th class="${v===0?'zone-sep ':''}${bg}">${v}</th>`;
+        h += `<th class="zs${zi} ${v===0?'zone-sep':''}">${v}</th>`;
       }
     });
     h += `</tr></thead><tbody>`;
@@ -226,10 +229,10 @@ function render(){
       const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
       h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
       r.n.forEach((num, gi) => {
+        const zi = isQxc ? (gi % 2) : (gi % 5);
         const nc = isQxc ? qxcNum : ("t" + (gi % 5));
-        const bg = (gi % 2 === 1) ? "grp-even" : "";
         for(let v=0;v<=cfg.max[gi];v++){
-          const bd = (v===0?"zone-sep ":"") + bg;
+          const bd = `z${zi}` + (v===0?" zone-sep":"");
           h += `<td class="${bd}">${v===num?`<span class="num ${nc}">${v}</span>`:""}</td>`;
         }
       });
@@ -238,9 +241,9 @@ function render(){
     for(let b=0;b<BLANK_ROWS;b++){
       h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
       cfg.max.forEach((mx, gi) => {
-        const bg = (gi % 2 === 1) ? "grp-even" : "";
+        const zi = isQxc ? (gi % 2) : (gi % 5);
         for(let v=0;v<=mx;v++){
-          h += `<td class="${v===0?'zone-sep ':''}${bg}"></td>`;
+          h += `<td class="z${zi} ${v===0?'zone-sep':''}"></td>`;
         }
       });
       h += `</tr>`;
