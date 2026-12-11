@@ -42,7 +42,7 @@ tbody tr.g5 td{border-bottom:1px solid var(--grp)}
 .col-dt{width:46px;color:#475569;font-size:11px}
 .col-wk{width:28px;color:var(--mut);font-size:11px}
 .sep-l{border-left:1.5px solid var(--grp) !important}
-.sep-r{border-right:1.5px solid var(--grp) !important}
+.zone-sep{border-left:2px solid #64748b !important}
 .grp-even{background-color:#fafbfd}
 tbody tr:nth-child(even) td.grp-even{background-color:#f4f6fa}
 .num,.dlt-r,.dlt-b{font-weight:800;font-size:12.5px}
@@ -165,10 +165,10 @@ function render(){
         <th rowspan="2" class="col-dt">日期</th>
         <th rowspan="2" class="col-wk">周</th>
         <th colspan="35" class="sep-l" style="color:#1d4ed8">前区号码分布</th>
-        <th colspan="12" class="sep-l" style="color:#dc2626">后区号码分布</th>
+        <th colspan="12" class="zone-sep" style="color:#dc2626">后区号码分布</th>
       </tr><tr class="sub-th">`;
     for(let i=1;i<=35;i++) h += `<th class="${i===1?'sep-l':''}">${i}</th>`;
-    for(let i=1;i<=12;i++) h += `<th class="${i===1?'sep-l':''}">${i}</th>`;
+    for(let i=1;i<=12;i++) h += `<th class="${i===1?'zone-sep':''}">${i}</th>`;
     h += `</tr></thead><tbody>`;
     list.forEach((r, idx) => {
       const f = fmtDate(r.d);
@@ -180,14 +180,14 @@ function render(){
         h += `<td class="${i===1?'sep-l':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       for(let i=1;i<=12;i++){
-        h += `<td class="${i===1?'sep-l':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
       h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
       for(let i=1;i<=35;i++) h += `<td class="${i===1?'sep-l':''}"></td>`;
-      for(let i=1;i<=12;i++) h += `<td class="${i===1?'sep-l':''}"></td>`;
+      for(let i=1;i<=12;i++) h += `<td class="${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
     h += `</tbody></table></div>`;
