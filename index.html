@@ -294,9 +294,8 @@ function render(){
     const isQxc = (cfg.type === "qxc");
     let h = `<div class="banner"><h1>${cfg.title}</h1></div>
       <div class="tbl-scroll"><table><thead><tr>
-        <th rowspan="2" class="col-is">期号</th>
-        <th rowspan="2" class="col-dt">日期</th>
-        <th rowspan="2" class="col-wk">周</th>`;
+        <th rowspan="2" class="col-is">期号</th>${isQxc ? `<th rowspan="2" class="col-dt">日期</th>
+        <th rowspan="2" class="col-wk">周</th>` : ""}`;
     cfg.labels.forEach((lb, gi) => {
       const zi = isQxc ? (gi % 2) : (gi % 5);
       const cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
@@ -314,7 +313,7 @@ function render(){
       const f = fmtDate(r.d);
       const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
       const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
-      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>${isQxc ? `<td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>` : ""}`;
       r.n.forEach((num, gi) => {
         const zi = isQxc ? (gi % 2) : (gi % 5);
         const nc = isQxc ? qxcNum : ("t" + (gi % 5));
@@ -326,7 +325,7 @@ function render(){
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
-      h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
+      h += `<tr><td class="col-is side"></td>${isQxc ? `<td class="col-dt side"></td><td class="col-wk side"></td>` : ""}`;
       cfg.max.forEach((mx, gi) => {
         const zi = isQxc ? (gi % 2) : (gi % 5);
         for(let v=0;v<=mx;v++){
