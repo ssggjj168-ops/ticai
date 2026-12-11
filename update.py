@@ -1,5 +1,6 @@
 # 每天自动从中国体彩官网抓取开奖号码，写入 data.json
-import json, os, sys, time, datetime, urllib.request
+import json, os, sys, time, datetime
+from curl_cffi import requests as cffi_requests
 
 GAMES = {
     "dlt": {"no": "85",     "rng": [(1, 35)] * 5 + [(1, 12)] * 2},
@@ -10,20 +11,23 @@ GAMES = {
 URL = ("https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry"
        "?gameNo={no}&provinceId=0&pageSize={ps}&isVerify=1&pageNo=1")
 HEAD = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Referer": "https://www.lottery.gov.cn/",
+    "Origin": "https://www.lottery.gov.cn",
     "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "zh-CN,zh;q=0.9",
 }
 KEEP = 200  # 每个玩法最多保留多少期
 
 
 def fetch(no, ps):
     last = None
+    url = URL.format(no=no, ps=ps)
     for k in range(3):
         try:
-            req = urllib.request.Request(URL.format(no=no, ps=ps), headers=HEAD)
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode("utf-8"))
+            r = cffi_requests.get(url, headers=HEAD, impersonate="chrome124", timeout=30)
+            r.raise_for_status()
+            return r.json()
         except Exception as e:
             last = e
             time.sleep(3 * (k + 1))
