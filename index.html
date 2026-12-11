@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>体彩走势图</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:#f5f2ea;--fg:#1b1b1d;--mut:#a39d91;--line:#e0d9ca;--hd:#ebe5d6;--r:#d6232b;--b:#1d5bd0;--pn:#fff;--ac:#b8860b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1013;--fg:#ecebe8;--mut:#666a73;--line:#23262c;--hd:#181b20;--r:#e5393f;--b:#3b7bf0;--pn:#151820;--ac:#e0b34a}}
+html{height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--hd)}
+.ttl{font-size:clamp(18px,2.2vw,34px);font-weight:800;color:var(--ac);white-space:nowrap}
+.last{display:flex;align-items:center;gap:6px;font-size:clamp(12px,1.2vw,20px)}
+.sp{flex:1}.upd{color:var(--mut);font-size:clamp(11px,1vw,16px)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:clamp(12px,1.2vw,18px);padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:var(--pn);color:var(--fg);cursor:pointer}
+button:focus-visible,button.on{outline:2px solid var(--ac);background:var(--ac);color:#fff}
+.main{flex:1;min-height:0;padding:8px 14px;--rh:calc((100vh - 150px)/31)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:calc(var(--rh)*.5)}
+th,td{border:1px solid var(--line);text-align:center;padding:0;height:var(--rh);line-height:1}
+th{background:var(--hd);font-weight:700}
+.is{width:5.5%;font-weight:700}
+.gh.hr{color:var(--r)}.gh.hb{color:var(--b)}
+.gs{border-left:2px solid var(--mut)}
+td i{font-style:normal;color:var(--mut)}
+tr.m5 td{border-bottom:2px solid var(--mut)}
+.b{display:inline-flex;align-items:center;justify-content:center;width:calc(var(--rh)*.84);height:calc(var(--rh)*.84);border-radius:50%;color:#fff;font-weight:800}
+.b.r{background:var(--r)}.b.bl{background:var(--b)}
+.empty{padding:60px;text-align:center;color:var(--mut);font-size:24px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="ttl" id="ttl">体彩走势图</div>
+  <div class="last" id="last"></div>
+  <div class="sp"></div>
+  <div class="upd" id="upd"></div>
+  <div id="tabs" class="row"></div>
+  <button id="fs">全屏</button>
+</div>
+<div class="main"><table id="tb"></table></div>
+<script>
+const D=l=>l.map(t=>({t,a:0,b:9,k:1,c:'r'}));
+const G={
+ dlt:{name:'大乐透',g:[{t:'前区',a:1,b:35,k:5,c:'r'},{t:'后区',a:1,b:12,k:2,c:'b'}],p:[[0,1]],pad:1},
+ qxc:{name:'七星彩',g:D(['第1位','第2位','第3位','第4位','第5位','第6位']).concat([{t:'第7位',a:0,b:14,k:1,c:'b'}]),p:[[0,1,2],[3,4,5],[6]]},
+ pl3:{name:'排列3',g:D(['百位','十位','个位']),p:[[0,1,2]]},
+ pl5:{name:'排列5',g:D(['万位','千位','百位','十位','个位']),p:[[0,1,2,3,4]]}
+};
+const ROWS=30,$=s=>document.querySelector(s);
+let data={},pages=[],idx=0;
+function off(gk,gi){let o=0;for(let i=0;i<gi;i++)o+=G[gk].g[i].k;return o}
+function lab(gk,v){return G[gk].pad?String(v).padStart(2,'0'):String(v)}
+function ball(gk,gi,v){return '<span class="b '+(G[gk].g[gi].c==='r'?'r':'bl')+'">'+lab(gk,v)+'</span>'}
+function render(){
+ const {gk,pi}=pages[idx],g0=G[gk],rows=data[gk]||[],gis=g0.p[pi];
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===gk));
+ $('#ttl').textContent='中国体育彩票 · '+g0.name+' 走势图'+(g0.p.length>1?' · '+(pi+1)+'/'+g0.p.length:'');
+ if(!rows.length){$('#tb').innerHTML='<tbody><tr><td class="empty">暂无数据，请等待下一次自动更新</td></tr></tbody>';$('#last').innerHTML='';return}
+ const cnt={};gis.forEach(gi=>{const g=g0.g[gi];cnt[gi]={};for(let v=g.a;v<=g.b;v++)cnt[gi][v]=0});
+ const mat=[];
+ rows.forEach(r=>{const line=[];gis.forEach(gi=>{const g=g0.g[gi],hits=r.n.slice(off(gk,gi),off(gk,gi)+g.k);
+  for(let v=g.a;v<=g.b;v++){if(hits.includes(v)){cnt[gi][v]=0;line.push({h:1,v,gi})}else{cnt[gi][v]++;line.push({h:0,o:cnt[gi][v],gi,v})}}});mat.push(line)});
+ let h1='<tr><th rowspan="2" class="is">期号</th>',h2='<tr>';
+ gis.forEach(gi=>{const g=g0.g[gi];h1+='<th colspan="'+(g.b-g.a+1)+'" class="gs gh h'+g.c+'">'+g.t+'</th>';
+  for(let v=g.a;v<=g.b;v++)h2+='<th class="'+(v===g.a?'gs ':'')+'gh h'+g.c+'">'+lab(gk,v)+'</th>'});
+ let html='<thead>'+h1+'</tr>'+h2+'</tr></thead><tbody>';
+ const start=Math.max(0,rows.length-ROWS);
+ for(let ri=start;ri<rows.length;ri++){
+  html+='<tr'+((ri-start+1)%5===0?' class="m5"':'')+'><td class="is">'+String(rows[ri].i).slice(-5)+'</td>';
+  mat[ri].forEach(c=>{html+='<td'+(c.v===g0.g[c.gi].a?' class="gs"':'')+'>'+(c.h?ball(gk,c.gi,c.v):'<i>'+c.o+'</i>')+'</td>'});
+  html+='</tr>'}
+ $('#tb').innerHTML=html+'</tbody>';
+ const lr=rows[rows.length-1];let lh='最新 第'+lr.i+'期 ';
+ g0.g.forEach((g,gi)=>{lr.n.slice(off(gk,gi),off(gk,gi)+g.k).forEach(v=>{lh+=ball(gk,gi,v)})});
+ $('#last').innerHTML=lh;
+}
+function go(i){idx=(i+pages.length)%pages.length;render()}
+async function loadData(){
+ try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+  data=j.games||{};$('#upd').textContent=j.updated?'数据更新：'+j.updated:'';render()}
+ catch(e){$('#upd').textContent='数据加载失败'}
+}
+for(const gk in G){G[gk].p.forEach((p,pi)=>pages.push({gk,pi}));
+ const b=document.createElement('button');b.textContent=G[gk].name;b.dataset.k=gk;
+ b.onclick=()=>go(pages.findIndex(p=>p.gk===gk));$('#tabs').appendChild(b)}
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+render();loadData();setInterval(loadData,600000);
+</script>
+</body>
+</html>
