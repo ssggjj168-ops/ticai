@@ -117,6 +117,66 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   thead tr.sub-th th{height:26px;top:32px}
   .lim-30 .num,.lim-50 .num,.num,.lim-30 .dlt-r,.lim-30 .dlt-b,.lim-50 .dlt-r,.lim-50 .dlt-b,.dlt-r,.dlt-b{font-size:16px}
 }
+
+/* 电视尺寸自适应：按屏幕宽度分档，55~80寸都能看清
+   竖屏旋转后布局宽度=电视横向分辨率；同分辨率下寸数越大，字物理上越大；
+   4K 电视像素密，靠大档再把字放大；默认档（1280~2400px）就是现在的 65寸1080p 尺寸 */
+@media (min-width:769px) and (max-width:1279px){
+  /* 小屏（720p 电视）：表格收一点，防横向溢出，字仍够看 */
+  .lim-30 table,.lim-50 table,.lim-70 table,.lim-100 table,table{font-size:21px}
+  .lim-30 th,.lim-50 th,.lim-70 th,.lim-100 th,th,.lim-30 td,.lim-50 td,.lim-70 td,.lim-100 td,td{height:45px;min-width:43px}
+  .lim-30 thead tr.sub-th th,.lim-50 thead tr.sub-th th,.lim-70 thead tr.sub-th th,.lim-100 thead tr.sub-th th,thead tr.sub-th th{height:32px;font-size:16px;top:45px}
+  .lim-30 .col-is,.lim-50 .col-is,.lim-70 .col-is,.lim-100 .col-is,.col-is{width:88px}
+  .lim-30 .col-dt,.lim-50 .col-dt,.lim-70 .col-dt,.lim-100 .col-dt,.col-dt{width:74px;font-size:16px}
+  .lim-30 .col-wk,.lim-50 .col-wk,.lim-70 .col-wk,.lim-100 .col-wk,.col-wk{width:45px;font-size:16px}
+  .lim-30 .num,.lim-50 .num,.lim-70 .num,.lim-100 .num,.num,.lim-30 .dlt-r,.lim-50 .dlt-r,.lim-70 .dlt-r,.lim-100 .dlt-r,.dlt-r,.lim-30 .dlt-b,.lim-50 .dlt-b,.lim-70 .dlt-b,.lim-100 .dlt-b,.dlt-b{font-size:22px}
+}
+@media (min-width:2401px) and (max-width:3400px){
+  /* 大屏（2K/1440p 电视）：约 x1.3 */
+  .lim-30 table,.lim-50 table,.lim-70 table,.lim-100 table,table{font-size:34px}
+  .lim-30 th,.lim-50 th,.lim-70 th,.lim-100 th,th,.lim-30 td,.lim-50 td,.lim-70 td,.lim-100 td,td{height:73px;min-width:70px}
+  .lim-30 thead tr.sub-th th,.lim-50 thead tr.sub-th th,.lim-70 thead tr.sub-th th,.lim-100 thead tr.sub-th th,thead tr.sub-th th{height:52px;font-size:26px;top:73px}
+  .lim-30 .col-is,.lim-50 .col-is,.lim-70 .col-is,.lim-100 .col-is,.col-is{width:143px}
+  .lim-30 .col-dt,.lim-50 .col-dt,.lim-70 .col-dt,.lim-100 .col-dt,.col-dt{width:120px;font-size:26px}
+  .lim-30 .col-wk,.lim-50 .col-wk,.lim-70 .col-wk,.lim-100 .col-wk,.col-wk{width:73px;font-size:26px}
+  .lim-30 .num,.lim-50 .num,.lim-70 .num,.lim-100 .num,.num,.lim-30 .dlt-r,.lim-50 .dlt-r,.lim-70 .dlt-r,.lim-100 .dlt-r,.dlt-r,.lim-30 .dlt-b,.lim-50 .dlt-b,.lim-70 .dlt-b,.lim-100 .dlt-b,.dlt-b{font-size:36px}
+  .banner{height:104px}
+  .banner h1{font-size:34px}
+  .brand{font-size:21px}
+  button{font-size:17px;padding:6px 14px}
+  #periodSel,#gameSel{font-size:17px;padding:6px 10px}
+  .upd{font-size:16px}
+  .topbar{padding:10px 16px}
+  .ctl-row{gap:10px}
+  .ctl-row .remote-focus{outline-width:5px}
+  .bottom-row,.prize-row{padding:13px 16px}
+  .bottom-row .pool-label,.bottom-row .lb-title,.prize-row .prize-part{font-size:22px}
+  .bottom-row .pool-amount{font-size:27px}
+  .ball{width:42px;height:42px;line-height:42px;font-size:20px}
+}
+@media (min-width:3401px){
+  /* 超大屏（4K 电视）：约 x1.6 */
+  .lim-30 table,.lim-50 table,.lim-70 table,.lim-100 table,table{font-size:42px}
+  .lim-30 th,.lim-50 th,.lim-70 th,.lim-100 th,th,.lim-30 td,.lim-50 td,.lim-70 td,.lim-100 td,td{height:90px;min-width:86px}
+  .lim-30 thead tr.sub-th th,.lim-50 thead tr.sub-th th,.lim-70 thead tr.sub-th th,.lim-100 thead tr.sub-th th,thead tr.sub-th th{height:64px;font-size:32px;top:90px}
+  .lim-30 .col-is,.lim-50 .col-is,.lim-70 .col-is,.lim-100 .col-is,.col-is{width:176px}
+  .lim-30 .col-dt,.lim-50 .col-dt,.lim-70 .col-dt,.lim-100 .col-dt,.col-dt{width:147px;font-size:32px}
+  .lim-30 .col-wk,.lim-50 .col-wk,.lim-70 .col-wk,.lim-100 .col-wk,.col-wk{width:90px;font-size:32px}
+  .lim-30 .num,.lim-50 .num,.lim-70 .num,.lim-100 .num,.num,.lim-30 .dlt-r,.lim-50 .dlt-r,.lim-70 .dlt-r,.lim-100 .dlt-r,.dlt-r,.lim-30 .dlt-b,.lim-50 .dlt-b,.lim-70 .dlt-b,.lim-100 .dlt-b,.dlt-b{font-size:45px}
+  .banner{height:128px}
+  .banner h1{font-size:42px}
+  .brand{font-size:26px}
+  button{font-size:21px;padding:8px 18px}
+  #periodSel,#gameSel{font-size:21px;padding:8px 13px}
+  .upd{font-size:19px}
+  .topbar{padding:13px 19px}
+  .ctl-row{gap:13px}
+  .ctl-row .remote-focus{outline-width:6px}
+  .bottom-row,.prize-row{padding:16px 19px}
+  .bottom-row .pool-label,.bottom-row .lb-title,.prize-row .prize-part{font-size:27px}
+  .bottom-row .pool-amount{font-size:34px}
+  .ball{width:51px;height:51px;line-height:51px;font-size:24px}
+}
 </style>
 </head>
 <body>
