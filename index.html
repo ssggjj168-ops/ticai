@@ -387,6 +387,23 @@ document.addEventListener("webkitfullscreenchange", onFsChange);
   else { startHideTimer(); }
 }));
 
+// 每天定时刷新：本地时间 09:00、12:00、16:00、21:58 各刷新一次
+const REFRESH_TIMES = [[9,0],[12,0],[16,0],[21,58]];
+function scheduleNextRefresh(){
+  const now = new Date();
+  let next = null;
+  for (const [h,m] of REFRESH_TIMES) {
+    const t = new Date(now); t.setHours(h,m,0,0);
+    if (t.getTime() > now.getTime()) { next = t; break; }
+  }
+  if (!next) {
+    const t = new Date(now); t.setDate(t.getDate()+1);
+    t.setHours(REFRESH_TIMES[0][0], REFRESH_TIMES[0][1],0,0); next = t;
+  }
+  setTimeout(() => { location.reload(); }, next.getTime() - now.getTime());
+}
+scheduleNextRefresh();
+
 applyRotate();
 fetch("data.json?t=" + Date.now())
   .then(r => r.json())
