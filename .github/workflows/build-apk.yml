@@ -16,6 +16,20 @@ jobs:
         run: |
           mkdir -p app_tv/app/src/main/java/com/ticai/tv
           cat << 'EOF' > app_tv/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           rootProject.name = "TicaiTV"
           include ':app'
           EOF
