@@ -72,6 +72,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
 .bottom-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);border-radius:0 0 9px 9px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.bottom-row.center{justify-content:center}
 .bottom-row .pool-part{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}
 .bottom-row .latest-part{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
 .prize-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center}
@@ -329,7 +330,9 @@ function bottomHtml(){
   const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
   if(!pool && !prize && !latest) return "";
   const prizeRow = prize ? `<div class="prize-row">${prize}</div>` : "";
-  return `${prizeRow}<div class="bottom-row">${pool}${latest}</div>`;
+  // 排列三/排列五没有奖池、下面那行只有最新开奖号码：整行居中；大乐透/七星彩有奖池，保持左右两端排列
+  const centerCls = pool ? "" : " center";
+  return `${prizeRow}<div class="bottom-row${centerCls}">${pool}${latest}</div>`;
 }
 
 function render(){
