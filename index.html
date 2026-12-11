@@ -65,7 +65,17 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t2{color:var(--green)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
-.pool-bar{padding:9px 16px;background:#f8f9fb;border-top:1px solid var(--grp);text-align:center;font-size:13.5px;color:#475569;border-radius:0 0 7px 7px;flex-shrink:0}
+.pool-bar{padding:9px 16px;background:#f8f9fb;border-top:1px solid var(--grp);text-align:center;font-size:13.5px;color:#475569;border-radius:0;flex-shrink:0}
+.latest-balls{padding:14px 16px 16px;background:#fff;border-top:1px solid var(--grp);text-align:center;border-radius:0 0 7px 7px;flex-shrink:0}
+.latest-balls .lb-title{font-size:15px;color:#334155;font-weight:700}
+.latest-balls .lb-title b{color:#c81d25}
+.latest-balls .lb-balls{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ball{width:40px;height:40px;line-height:40px;border-radius:50%;color:#fff;font-size:17px;font-weight:800;text-align:center;flex-shrink:0}
+.ball-blue{background:#2563eb}
+.ball-red{background:#dc2626}
+.ball-green{background:#258e1c}
+.ball-orange{background:#d97706}
+.ball-purple{background:#7c3aed}
 .pool-bar b{color:#c81d25;font-size:15px}
 .pool-bar span{color:var(--mut);font-size:12px;margin-left:8px}
 .empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:15px}
@@ -95,7 +105,6 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 <div id="stage">
   <div class="topbar">
     <div class="brand">体彩走势图</div>
-    <div id="last" class="last"></div>
     <div class="sp"></div>
     <div id="upd" class="upd"></div>
     <div class="ctl-row">
@@ -194,6 +203,23 @@ function setLimit(n){
   render();
 }
 
+function latestHtml(){
+  const all = DATA.games[CUR];
+  if(!all || !all.length) return "";
+  const latest = all[all.length - 1];
+  let balls = "";
+  if(CFG[CUR].type === "dlt"){
+    balls = latest.n.map((x, i) => `<span class="ball ${i < 5 ? "ball-blue" : "ball-red"}">${String(x).padStart(2,"0")}</span>`).join("");
+  } else {
+    const cols = ["ball-red","ball-blue","ball-green","ball-orange","ball-purple"];
+    balls = latest.n.map((x, gi) => {
+      const cls = CFG[CUR].type === "qxc" ? (gi % 2 === 0 ? "ball-red" : "ball-blue") : cols[gi % 5];
+      return `<span class="ball ${cls}">${x}</span>`;
+    }).join("");
+  }
+  return `<div class="latest-balls"><div class="lb-title">最新 第<b>${latest.i}</b>期 开奖号码</div><div class="lb-balls">${balls}</div></div>`;
+}
+
 function poolHtml(){
   if(CUR !== "dlt" && CUR !== "qxc") return "";
   const p = DATA.pools && DATA.pools[CUR];
@@ -209,16 +235,12 @@ function render(){
     return;
   }
   const all = DATA.games[CUR];
-  const latest = all[all.length - 1];
-  document.getElementById("last").innerHTML =
-    `最新 第<b>${latest.i}</b>期：<b>${latest.n.map(x=>CUR==="dlt"?String(x).padStart(2,"0"):x).join(" ")}</b>`;
   document.getElementById("upd").textContent = DATA.updated ? ("更新：" + DATA.updated) : "";
 
   const list = all.slice(-LIMIT);
-  const sub = `统计区间: ${list[0].i} — ${list[list.length-1].i} 共 ${list.length} 期 | 体育彩票官方公告`;
 
   if(CFG[CUR].type === "dlt"){
-    let h = `<div class="banner"><h1>${CFG[CUR].title}</h1><div class="sub">${sub}</div></div>
+    let h = `<div class="banner"><h1>${CFG[CUR].title}</h1></div>
       <div class="tbl-scroll"><table><thead>
       <tr>
         <th rowspan="2" class="col-is">期号</th>
@@ -250,12 +272,12 @@ function render(){
       for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
-    h += `</tbody></table></div>${poolHtml()}`;
+    h += `</tbody></table></div>${poolHtml()}${latestHtml()}`;
     card.innerHTML = h;
   } else {
     const cfg = CFG[CUR];
     const isQxc = (cfg.type === "qxc");
-    let h = `<div class="banner"><h1>${cfg.title}</h1><div class="sub">${sub}</div></div>
+    let h = `<div class="banner"><h1>${cfg.title}</h1></div>
       <div class="tbl-scroll"><table><thead><tr>
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="col-dt">日期</th>
@@ -298,7 +320,7 @@ function render(){
       });
       h += `</tr>`;
     }
-    h += `</tbody></table></div>${poolHtml()}`;
+    h += `</tbody></table></div>${poolHtml()}${latestHtml()}`;
     card.innerHTML = h;
   }
 }
