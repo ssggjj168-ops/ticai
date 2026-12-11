@@ -23,6 +23,11 @@ button.on{background:#c81d25;border-color:#c81d25;color:#fff;font-weight:600}
 .periods button.on{background:#2563eb;border-color:#2563eb}
 .ctl-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
 #periodSel,#gameSel{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid #d5dbe4;background:rgba(255,255,255,.85);color:var(--fg)}
+/* 电视遥控器焦点：粗琥珀色描边，65寸电视上站远也能看清哪个被选中 */
+.ctl-row select:focus,.ctl-row button:focus{outline:none}
+.ctl-row .remote-focus{outline:4px solid #f59e0b !important;outline-offset:3px;box-shadow:0 0 0 6px rgba(245,158,11,.35),0 0 20px rgba(245,158,11,.5) !important;background:#fff7e6 !important}
+.ctl-row button.remote-focus.on{background:#c81d25 !important;color:#fff}
+.ctl-row select.picker-open{outline:4px dashed #c81d25 !important;background:#fff3cd !important}
 .last{font-size:13px;color:#334155;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .last b{color:#c81d25}
 .sp{flex:1}
@@ -368,6 +373,99 @@ document.getElementById("fs").onclick = () => {
   if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
   else document.exitFullscreen?.();
 };
+
+// 电视遥控器：方向键移动焦点，确定键操作（遥控器确定键多为 Enter / keyCode 13 / 23）
+const NAV_ELS = [
+  document.getElementById("gameSel"),
+  document.getElementById("periodSel"),
+  document.getElementById("rot"),
+  document.getElementById("fs")
+];
+let navIdx = 0, pickerOpen = false, pickerOrig = "";
+function setNavFocus(i){
+  navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
+  NAV_ELS.forEach((el, j) => el.classList.toggle("remote-focus", j === navIdx));
+  NAV_ELS[navIdx].focus({preventScroll:true});
+}
+function closePicker(apply){
+  if(!pickerOpen) return;
+  const el = NAV_ELS[navIdx];
+  pickerOpen = false;
+  el.classList.remove("picker-open");
+  if(apply){
+    if(el.id === "gameSel") setGame(el.value);
+    else if(el.id === "periodSel") setLimit(parseInt(el.value, 10));
+  } else {
+    el.value = pickerOrig;
+    renderTabs();
+  }
+  setNavFocus(navIdx);
+}
+function openPicker(){
+  const el = NAV_ELS[navIdx];
+  pickerOrig = el.value;
+  pickerOpen = true;
+  el.classList.add("picker-open");
+}
+NAV_ELS.forEach((el, i) => {
+  el.addEventListener("focusin", () => {
+    if(!pickerOpen){
+      navIdx = i;
+      NAV_ELS.forEach((e, j) => e.classList.toggle("remote-focus", j === i));
+    }
+  });
+  el.addEventListener("focusout", () => {
+    if(document.activeElement !== el) el.classList.remove("remote-focus");
+  });
+});
+document.addEventListener("keydown", (e) => {
+  const k = e.key || "";
+  const code = e.keyCode || e.which || 0;
+  // 多品牌电视遥控兼容：标准网页键码 + Android TV DPAD 键码
+  // 方向：标准 37/38/39/40；Android TV 上19/下20/左21/右22（海尔/海信/TCL/Vidda/创维/小米/红米/雷鸟/长虹/康佳/酷开/荣耀/华为/索尼等安卓电视）
+  // 确定：标准 Enter 13 / 空格 32；Android TV 中心键 23 / 回车键 66
+  // 返回：标准 Esc 27；Android TV 返回键 4 / Esc 111；三星 Tizen 10009；LG webOS 461；飞利浦/夏普/松下/AOC/东芝多为安卓电视，走 DPAD 键码
+  const isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
+  const isSpace = (k === " " || k === "Spacebar" || code === 32);
+  const isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
+  const isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
+  const isRight = (k === "ArrowRight" || code === 39 || code === 22);
+  const isUp = (k === "ArrowUp" || code === 38 || code === 19);
+  const isDown = (k === "ArrowDown" || code === 40 || code === 20);
+  if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
+  // 只走 keydown 这一路，已处理的键全部 preventDefault，电视浏览器自身的
+  // 方向导航/页面滚动就不会再动一次，避免按一下跳两格或页面乱滚
+  const stage = document.getElementById("stage");
+  // 全屏中顶栏已隐藏：按任意遥控键先唤回顶栏，不执行操作
+  if(isFs() && stage.classList.contains("hide-top")){
+    showTop(); startHideTimer(); setNavFocus(navIdx);
+    e.preventDefault(); return;
+  }
+  if(isFs()) startHideTimer();
+  if(isBack){
+    if(pickerOpen){ closePicker(false); e.preventDefault(); }
+    else if(isFs()){ document.exitFullscreen?.(); e.preventDefault(); }
+    return;
+  }
+  if(pickerOpen){
+    const el = NAV_ELS[navIdx];
+    const n = el.options.length;
+    if(isUp){ el.selectedIndex = Math.max(0, el.selectedIndex - 1); e.preventDefault(); }
+    else if(isDown){ el.selectedIndex = Math.min(n - 1, el.selectedIndex + 1); e.preventDefault(); }
+    else if(isEnter || isSpace){ closePicker(true); e.preventDefault(); }
+    else if(isLeft || isRight){ closePicker(false); setNavFocus(navIdx + (isLeft ? -1 : 1)); e.preventDefault(); }
+    return;
+  }
+  if(isLeft || isUp){ setNavFocus(navIdx - 1); e.preventDefault(); }
+  else if(isRight || isDown){ setNavFocus(navIdx + 1); e.preventDefault(); }
+  else if(isEnter || isSpace){
+    const el = NAV_ELS[navIdx];
+    if(el.tagName === "SELECT") openPicker();
+    else el.click();
+    e.preventDefault();
+  }
+});
+setNavFocus(0);
 
 // 全屏30秒后自动隐藏顶栏：标题、更新时间、期数下拉框、旋转、全屏
 let hideTimer = null;
