@@ -66,16 +66,17 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t2{color:var(--green)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
-.bottom-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);border-radius:0 0 9px 9px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.bottom-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);border-radius:0 0 9px 9px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .bottom-row .pool-part{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}
 .bottom-row .latest-part{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
-.bottom-row .prize-part{flex:1 1 auto;display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-size:17px;color:#334155;font-weight:800;min-width:0}
-.bottom-row .prize-part b{color:#c81d25}
+.prize-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.prize-row .prize-part{display:flex;align-items:baseline;justify-content:center;gap:6px;flex-wrap:nowrap;white-space:nowrap;font-size:17px;color:#334155;font-weight:800}
+.prize-row .prize-part b{color:#c81d25}
 .bottom-row .lb-title{font-size:17px;color:#334155;font-weight:800;white-space:nowrap;flex-shrink:0}
 .bottom-row .lb-balls{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
 .ball{width:32px;height:32px;line-height:32px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;text-align:center;flex-shrink:0}
-@media (max-width:520px){.bottom-row{padding:8px;gap:8px}.bottom-row .pool-part{gap:4px}.bottom-row .latest-part{gap:6px}.bottom-row .lb-title{font-size:14px}.bottom-row .lb-balls{gap:4px}.ball{width:25px;height:25px;line-height:25px;font-size:13px}.bottom-row .pool-label{font-size:14px}.bottom-row .pool-amount{font-size:17px}.bottom-row .prize-part{font-size:14px}}
-@media (max-width:380px){.bottom-row{padding:6px;gap:6px}.bottom-row .lb-title{font-size:13px}.bottom-row .lb-balls{gap:3px}.ball{width:22px;height:22px;line-height:22px;font-size:12px}.bottom-row .pool-label{font-size:13px}.bottom-row .pool-amount{font-size:16px}.bottom-row .prize-part{font-size:13px}}
+@media (max-width:520px){.bottom-row{padding:8px;gap:8px}.bottom-row .pool-part{gap:4px}.bottom-row .latest-part{gap:6px}.bottom-row .lb-title{font-size:14px}.bottom-row .lb-balls{gap:4px}.ball{width:25px;height:25px;line-height:25px;font-size:13px}.bottom-row .pool-label{font-size:14px}.bottom-row .pool-amount{font-size:17px}.prize-row .prize-part{font-size:14px}}
+@media (max-width:380px){.bottom-row{padding:6px;gap:6px}.bottom-row .lb-title{font-size:13px}.bottom-row .lb-balls{gap:3px}.ball{width:22px;height:22px;line-height:22px;font-size:12px}.bottom-row .pool-label{font-size:13px}.bottom-row .pool-amount{font-size:16px}.prize-row .prize-part{font-size:13px}}
 .ball-blue{background:#2563eb}
 .ball-red{background:#dc2626}
 .ball-green{background:#258e1c}
@@ -262,7 +263,8 @@ function prizeHtml(){
 function bottomHtml(){
   const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
   if(!pool && !prize && !latest) return "";
-  return `<div class="bottom-row">${pool}${prize}${latest}</div>`;
+  const prizeRow = prize ? `<div class="prize-row">${prize}</div>` : "";
+  return `${prizeRow}<div class="bottom-row">${pool}${latest}</div>`;
 }
 
 function render(){
