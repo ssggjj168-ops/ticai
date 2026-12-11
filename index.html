@@ -22,7 +22,7 @@ button:hover{border-color:#94a3b8}
 button.on{background:#c81d25;border-color:#c81d25;color:#fff;font-weight:600}
 .periods button.on{background:#2563eb;border-color:#2563eb}
 .ctl-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
-#periodSel{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid #d5dbe4;background:rgba(255,255,255,.85);color:var(--fg)}
+#periodSel,#gameSel{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid #d5dbe4;background:rgba(255,255,255,.85);color:var(--fg)}
 .last{font-size:13px;color:#334155;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .last b{color:#c81d25}
 .sp{flex:1}
@@ -111,9 +111,16 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
     <div class="sp"></div>
     <div id="upd" class="upd"></div>
     <div class="ctl-row">
+      <select id="gameSel" onchange="setGame(this.value)">
+        <option value="dlt">超级大乐透</option>
+        <option value="qxc">七星彩</option>
+        <option value="pl3">排列三</option>
+        <option value="pl5">排列五</option>
+      </select>
       <select id="periodSel" onchange="setLimit(parseInt(this.value,10))">
         <option value="30">30期</option>
         <option value="50">50期</option>
+        <option value="70">70期</option>
         <option value="100">100期</option>
       </select>
       <button id="rot">旋转</button>
@@ -193,6 +200,8 @@ function fmtDate(d){
 function renderTabs(){
   const s = document.getElementById("periodSel");
   if (s) s.value = String(LIMIT);
+  const g = document.getElementById("gameSel");
+  if (g) g.value = CUR;
 }
 
 function setGame(k){
