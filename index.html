@@ -66,11 +66,12 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
 .pool-bar{padding:9px 16px;background:#f8f9fb;border-top:1px solid var(--grp);text-align:center;font-size:13.5px;color:#475569;border-radius:0;flex-shrink:0}
-.latest-balls{padding:14px 16px 16px;background:#fff;border-top:1px solid var(--grp);text-align:center;border-radius:0 0 7px 7px;flex-shrink:0}
-.latest-balls .lb-title{font-size:15px;color:#334155;font-weight:700}
+.latest-balls{padding:8px 12px;background:#fff;border-top:1px solid var(--grp);border-radius:0 0 7px 7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+.latest-balls .lb-title{font-size:14px;color:#334155;font-weight:700;white-space:nowrap;flex-shrink:0}
 .latest-balls .lb-title b{color:#c81d25}
-.latest-balls .lb-balls{display:flex;justify-content:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-.ball{width:40px;height:40px;line-height:40px;border-radius:50%;color:#fff;font-size:17px;font-weight:800;text-align:center;flex-shrink:0}
+.latest-balls .lb-balls{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+.ball{width:30px;height:30px;line-height:30px;border-radius:50%;color:#fff;font-size:14px;font-weight:800;text-align:center;flex-shrink:0}
+@media (max-width:420px){.latest-balls{padding:6px 8px;gap:6px}.latest-balls .lb-title{font-size:13px}.latest-balls .lb-balls{gap:4px}.ball{width:26px;height:26px;line-height:26px;font-size:13px}}
 .ball-blue{background:#2563eb}
 .ball-red{background:#dc2626}
 .ball-green{background:#258e1c}
@@ -217,7 +218,7 @@ function latestHtml(){
       return `<span class="ball ${cls}">${x}</span>`;
     }).join("");
   }
-  return `<div class="latest-balls"><div class="lb-title">最新 第<b>${latest.i}</b>期 开奖号码</div><div class="lb-balls">${balls}</div></div>`;
+  return `<div class="latest-balls"><span class="lb-title">最新 第<b>${latest.i}</b>期 开奖号码</span><span class="lb-balls">${balls}</span></div>`;
 }
 
 function poolHtml(){
