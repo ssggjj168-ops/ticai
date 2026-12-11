@@ -1,15 +1,16 @@
-# 每天自动从中国体彩官网抓取开奖号码，写入 data.json
-import json, os, sys, time, datetime
+# 每天自动抓取体彩开奖号码（官网优先，被拦截自动切换 500 彩票网），写入 data.json
+import json, os, re, sys, time, datetime
 from curl_cffi import requests as cffi_requests
 
 GAMES = {
-    "dlt": {"no": "85",     "rng": [(1, 35)] * 5 + [(1, 12)] * 2},
-    "qxc": {"no": "04",     "rng": [(0, 9)] * 6 + [(0, 14)]},
-    "pl3": {"no": "35",     "rng": [(0, 9)] * 3},
-    "pl5": {"no": "350133", "rng": [(0, 9)] * 5},
+    "dlt": {"no": "85",     "c500": "dlt", "rng": [(1, 35)] * 5 + [(1, 12)] * 2},
+    "qxc": {"no": "04",     "c500": "qxc", "rng": [(0, 9)] * 6 + [(0, 14)]},
+    "pl3": {"no": "35",     "c500": "pls", "rng": [(0, 9)] * 3},
+    "pl5": {"no": "350133", "c500": "plw", "rng": [(0, 9)] * 5},
 }
 URL = ("https://webapi.sporttery.cn/gateway/lottery/getHistoryPageListV1.qry"
        "?gameNo={no}&provinceId=0&pageSize={ps}&isVerify=1&pageNo=1")
+URL_500 = "https://kaijiang.500.com/static/info/kaijiang/xml/{c500}/list.xml"
 HEAD = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Referer": "https://www.lottery.gov.cn/",
@@ -20,53 +21,90 @@ HEAD = {
 KEEP = 200  # 每个玩法最多保留多少期
 
 
-def fetch(no, ps):
-    last = None
+def valid_nums(nums, rng):
+    return len(nums) == len(rng) and all(a <= v <= b for v, (a, b) in zip(nums, rng))
+
+
+def fetch_sporttery(no, ps, rng):
     url = URL.format(no=no, ps=ps)
-    for k in range(3):
-        try:
-            r = cffi_requests.get(url, headers=HEAD, impersonate="chrome124", timeout=30)
-            r.raise_for_status()
-            return r.json()
-        except Exception as e:
-            last = e
-            time.sleep(3 * (k + 1))
-    raise RuntimeError("请求失败：%s" % last)
-
-
-def parse(js, rng):
-    items = js["value"]["list"]
+    r = cffi_requests.get(url, headers=HEAD, impersonate="chrome124", timeout=20)
+    r.raise_for_status()
+    js = r.json()
     out = []
-    for it in items:
+    for it in js["value"]["list"]:
         issue = str(it["lotteryDrawNum"]).strip()
         nums = [int(x) for x in str(it["lotteryDrawResult"]).split()]
-        if len(nums) != len(rng):
-            continue
-        if any(not (a <= v <= b) for v, (a, b) in zip(nums, rng)):
-            continue
-        out.append({"i": issue, "n": nums})
+        if valid_nums(nums, rng):
+            out.append({"i": issue, "n": nums})
     return out
+
+
+def fetch_500(c500, rng):
+    url = URL_500.format(c500=c500)
+    headers = {
+        "User-Agent": HEAD["User-Agent"],
+        "Referer": "https://kaijiang.500.com/",
+        "Accept": "application/xml, text/xml, */*",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
+    last = None
+    for k in range(2):
+        try:
+            r = cffi_requests.get(url, headers=headers, impersonate="chrome124", timeout=25)
+            r.raise_for_status()
+            text = r.content.decode("utf-8", errors="ignore")
+            out = []
+            for m in re.finditer(r"<row\b([^>]*)>", text):
+                attrs = m.group(1)
+                em = re.search(r'expect=["\'](\d+)["\']', attrs)
+                om = re.search(r'opencode=["\']([^"\']+)["\']', attrs)
+                if not em or not om:
+                    continue
+                issue = em.group(1).strip()
+                nums = [int(x) for x in re.findall(r"\d+", om.group(1))]
+                if valid_nums(nums, rng):
+                    out.append({"i": issue, "n": nums})
+            if not out:
+                raise RuntimeError("500网返回为空或格式不匹配")
+            return out
+        except Exception as e:
+            last = e
+            time.sleep(2 * (k + 1))
+    raise RuntimeError(str(last))
+
+
+def fetch_game(g):
+    try:
+        rows = fetch_sporttery(g["no"], 100, g["rng"])
+        if rows:
+            return rows, "官网"
+    except Exception as e1:
+        try:
+            rows = fetch_500(g["c500"], g["rng"])
+            return rows, "500网"
+        except Exception as e2:
+            raise RuntimeError("官网(%s) / 500网(%s)" % (e1, e2))
+    raise RuntimeError("官网返回数据为空")
 
 
 def main():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
     try:
-        old = json.load(open(path, encoding="utf-8"))
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
     except Exception:
         old = {}
     games = old.get("games", {})
     ok = 0
     for gk, g in GAMES.items():
         try:
-            rows = parse(fetch(g["no"], 100), g["rng"])
-            if not rows:
-                raise RuntimeError("官网返回的数据为空或格式变了")
+            rows, src = fetch_game(g)
             merged = {r["i"]: r for r in games.get(gk, [])}
             for r in rows:
                 merged[r["i"]] = r
             lst = sorted(merged.values(), key=lambda r: int(r["i"]))[-KEEP:]
             games[gk] = lst
-            print("OK  %s 共%d期，最新第%s期 %s" % (gk, len(lst), lst[-1]["i"], lst[-1]["n"]))
+            print("OK  [%s] %s 共%d期，最新第%s期 %s" % (src, gk, len(lst), lst[-1]["i"], lst[-1]["n"]))
             ok += 1
         except Exception as e:
             print("失败 %s：%s" % (gk, e))
@@ -75,7 +113,8 @@ def main():
         sys.exit(1)
     cst = datetime.timezone(datetime.timedelta(hours=8))
     out = {"updated": datetime.datetime.now(cst).strftime("%Y-%m-%d %H:%M"), "games": games}
-    json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False)
     if ok < len(GAMES):
         sys.exit(1)
 
