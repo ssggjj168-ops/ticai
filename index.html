@@ -221,6 +221,50 @@ thead tr.sub-th th,.lim-30 thead tr.sub-th th,.lim-50 thead tr.sub-th th,.lim-70
   .col-wk{width:56px !important}
   .num,.dlt-r,.dlt-b{font-size:16px !important}
 }
+
+/* ---- 2026-12-11 65寸竖屏按可视区 84cm(宽)x144cm(高)优化 ----
+   电视竖着挂，浏览器视口仍是横向（长边=144cm，短边=84cm）：
+   - vh = 短边 84cm：1vh 在 1080p=10.8px=8.4mm，720p=7.2px=8.4mm，4K=21.6px=8.4mm
+     → 宽度方向的字用 vh，物理大小在所有分辨率下都一样
+   - vw = 长边 144cm：1vw 在 1080p=19.2px=14.4mm，720p=12.8px=14.4mm，4K=38.4px=14.4mm
+     → 高度方向的行高/横幅用 vw，物理高度在所有分辨率下也一样
+   算账（大乐透，竖屏表宽=84cm）：
+   - 期号/日期/周共占表宽 14%（约11.8cm），剩 86%（约72.2cm）给 47 个号码列，
+     每格约 15.4mm 宽；号码字 1.30vh≈11mm 高，两位数“35”宽约 11.5mm，放得下
+   - 行高 2.9vw≈4.2cm，一屏约 29 期（70 期往下滚着看）
+   - 七星彩 75 列最宽：每格约 9.6mm，字收至 0.95vh≈8mm
+   之前按 min-width 分档不管用的原因：min-width 看的是横向视口（长边），
+   固定 px 的行高/字在 720p 视口下物理尺寸会变大，才只看到十几期；
+   这里只用 vh/vw/%，不看 min-width 分档 */
+@media (min-width:769px){
+  .col-is{width:6.5% !important}
+  .col-dt{width:4.8% !important}
+  .col-wk{width:2.7% !important}
+  .col-dt,.col-wk{font-size:1.15vh !important}
+  table,.lim-30 table,.lim-50 table,.lim-70 table,.lim-100 table{font-size:1.30vh !important}
+  .num,.dlt-r,.dlt-b,.lim-30 .num,.lim-30 .dlt-r,.lim-30 .dlt-b,.lim-50 .num,.lim-50 .dlt-r,.lim-50 .dlt-b,.lim-70 .num,.lim-70 .dlt-r,.lim-70 .dlt-b,.lim-100 .num,.lim-100 .dlt-r,.lim-100 .dlt-b{font-size:1.30vh !important}
+  th,td{height:2.9vw !important}
+  thead tr.sub-th th{height:2.1vw !important;top:2.9vw !important;font-size:1.05vh !important}
+  .lim-30 th,.lim-30 td{height:3.1vw !important}
+  .lim-30 thead tr.sub-th th{height:2.2vw !important;top:3.1vw !important}
+  .lim-30 table{font-size:1.35vh !important}
+  .lim-30 .num,.lim-30 .dlt-r,.lim-30 .dlt-b{font-size:1.35vh !important}
+  .lim-50 th,.lim-50 td{height:3.0vw !important}
+  .lim-50 thead tr.sub-th th{height:2.15vw !important;top:3.0vw !important}
+  .game-qxc .num,.game-qxc table{font-size:0.95vh !important}
+  .banner{height:4.2vw !important}
+  .banner h1{font-size:1.35vw !important}
+  .topbar{padding:0.7vh 1vh !important}
+  .brand{font-size:1.5vh !important}
+  .topbar button,#periodSel,#gameSel{font-size:1.2vh !important}
+  #periodSel,#gameSel{max-width:14vh !important}
+  .upd{font-size:1.1vh !important}
+  .ctl-row .remote-focus{outline-width:0.35vh !important}
+  .bottom-row .pool-label,.bottom-row .lb-title,.prize-row .prize-part{font-size:1.55vh !important}
+  .bottom-row .pool-amount{font-size:1.95vh !important}
+  .ball{width:2.95vh !important;height:2.95vh !important;line-height:2.95vh !important;font-size:1.35vh !important}
+}
+
 </style>
 </head>
 <body>
