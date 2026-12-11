@@ -117,6 +117,13 @@ const CFG = {
 const WK = ["日","一","二","三","四","五","六"];
 const BLANK_ROWS = 3;
 let DATA = null, CUR = "dlt", LIMIT = 100;
+// 按彩种直达：?game=dlt|qxc|pl3|pl5，后备 #dlt / #qxc / #pl3 / #pl5
+(function(){
+  var g = null;
+  try { g = new URLSearchParams(location.search).get("game"); } catch(e) {}
+  if (!g && location.hash) g = location.hash.replace(/^#/, "");
+  if (g && CFG[g]) { CUR = g; LIMIT = (g === "dlt") ? 100 : 30; }
+})();  
 let ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10) || 0;
 
 function applyRotate(){
