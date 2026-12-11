@@ -1,4 +1,4 @@
-# 每天自动抓取体彩开奖号码（官网优先，被拦截自动切换 500 彩票网），写入 data.json
+# 每天自动抓取体彩开奖号码（含开奖日期），写入 data.json
 import json, os, re, sys, time, datetime
 from curl_cffi import requests as cffi_requests
 
@@ -18,7 +18,7 @@ HEAD = {
     "Accept": "application/json, text/plain, */*",
     "Accept-Language": "zh-CN,zh;q=0.9",
 }
-KEEP = 200  # 每个玩法最多保留多少期
+KEEP = 200
 
 
 def valid_nums(nums, rng):
@@ -35,7 +35,11 @@ def fetch_sporttery(no, ps, rng):
         issue = str(it["lotteryDrawNum"]).strip()
         nums = [int(x) for x in str(it["lotteryDrawResult"]).split()]
         if valid_nums(nums, rng):
-            out.append({"i": issue, "n": nums})
+            row = {"i": issue, "n": nums}
+            d = str(it.get("lotteryDrawTime", ""))[:10]
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+                row["d"] = d
+            out.append(row)
     return out
 
 
@@ -58,12 +62,16 @@ def fetch_500(c500, rng):
                 attrs = m.group(1)
                 em = re.search(r'expect=["\'](\d+)["\']', attrs)
                 om = re.search(r'opencode=["\']([^"\']+)["\']', attrs)
+                tm = re.search(r'opentime=["\'](\d{4}-\d{2}-\d{2})', attrs)
                 if not em or not om:
                     continue
                 issue = em.group(1).strip()
                 nums = [int(x) for x in re.findall(r"\d+", om.group(1))]
                 if valid_nums(nums, rng):
-                    out.append({"i": issue, "n": nums})
+                    row = {"i": issue, "n": nums}
+                    if tm:
+                        row["d"] = tm.group(1)
+                    out.append(row)
             if not out:
                 raise RuntimeError("500网返回为空或格式不匹配")
             return out
@@ -101,6 +109,9 @@ def main():
             rows, src = fetch_game(g)
             merged = {r["i"]: r for r in games.get(gk, [])}
             for r in rows:
+                prev = merged.get(r["i"], {})
+                if "d" not in r and "d" in prev:
+                    r["d"] = prev["d"]
                 merged[r["i"]] = r
             lst = sorted(merged.values(), key=lambda r: int(r["i"]))[-KEEP:]
             games[gk] = lst
