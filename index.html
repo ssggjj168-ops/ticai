@@ -142,7 +142,8 @@ let DATA = null, CUR = "dlt", LIMIT = 100;
   if (!g && location.hash) g = location.hash.replace(/^#/, "");
   if (g && CFG[g]) { CUR = g; LIMIT = (g === "dlt") ? 100 : 30; }
 })();  
-let ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10) || 0;
+let ROT = 0;
+try { localStorage.removeItem("ticai_rot"); } catch(e) {}
 
 function applyRotate(){
   const s = document.getElementById("stage");
