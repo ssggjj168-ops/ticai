@@ -11,8 +11,8 @@
   --red:#dc2626;--blue:#1d4ed8;--green:#258e1c;--orange:#d97706;--purple:#7c3aed;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-body{display:flex;flex-direction:column}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#stage{width:100vw;height:100vh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 .topbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:20}
 .brand{font-size:16px;font-weight:800;color:#c81d25;white-space:nowrap}
 .tabs,.periods{display:flex;gap:6px;flex-wrap:wrap}
@@ -63,6 +63,9 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t2{color:var(--green)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
+.pool-bar{padding:9px 16px;background:#f8f9fb;border-top:1px solid var(--grp);text-align:center;font-size:13.5px;color:#475569;border-radius:0 0 7px 7px;flex-shrink:0}
+.pool-bar b{color:#c81d25;font-size:15px}
+.pool-bar span{color:var(--mut);font-size:12px;margin-left:8px}
 .empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:15px}
 
 /* 30期：较大字体 */
@@ -87,18 +90,21 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand">体彩走势图</div>
-  <div id="tabs" class="tabs"></div>
-  <div id="periods" class="periods"></div>
-  <div id="last" class="last"></div>
-  <div class="sp"></div>
-  <div id="upd" class="upd"></div>
-  <button id="fs">全屏</button>
-</div>
-<div class="wrap">
-  <div class="card lim-100" id="card">
-    <div class="empty">正在加载开奖数据...</div>
+<div id="stage">
+  <div class="topbar">
+    <div class="brand">体彩走势图</div>
+    <div id="tabs" class="tabs"></div>
+    <div id="periods" class="periods"></div>
+    <div id="last" class="last"></div>
+    <div class="sp"></div>
+    <div id="upd" class="upd"></div>
+    <button id="rot">旋转</button>
+    <button id="fs">全屏</button>
+  </div>
+  <div class="wrap">
+    <div class="card lim-100" id="card">
+      <div class="empty">正在加载开奖数据...</div>
+    </div>
   </div>
 </div>
 <script>
@@ -111,6 +117,42 @@ const CFG = {
 const WK = ["日","一","二","三","四","五","六"];
 const BLANK_ROWS = 3;
 let DATA = null, CUR = "dlt", LIMIT = 100;
+let ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10) || 0;
+
+function applyRotate(){
+  const s = document.getElementById("stage");
+  const b = document.getElementById("rot");
+  if(ROT === 90 || ROT === 270){
+    s.style.width = "100vh";
+    s.style.height = "100vw";
+    s.style.position = "fixed";
+    s.style.top = "50%";
+    s.style.left = "50%";
+    s.style.transform = `translate(-50%, -50%) rotate(${ROT}deg)`;
+  } else if(ROT === 180){
+    s.style.width = "100vw";
+    s.style.height = "100vh";
+    s.style.position = "fixed";
+    s.style.top = "0";
+    s.style.left = "0";
+    s.style.transform = "rotate(180deg)";
+  } else {
+    s.style.width = "100vw";
+    s.style.height = "100vh";
+    s.style.position = "static";
+    s.style.top = "";
+    s.style.left = "";
+    s.style.transform = "none";
+  }
+  b.textContent = ROT ? `旋转 ${ROT}°` : "旋转";
+  b.className = ROT ? "on" : "";
+}
+
+document.getElementById("rot").onclick = () => {
+  ROT = (ROT + 90) % 360;
+  localStorage.setItem("ticai_rot", String(ROT));
+  applyRotate();
+};
 
 function fmtDate(d){
   if(!d || d.length < 10) return {md:"", wk:""};
@@ -142,6 +184,13 @@ function setLimit(n){
   LIMIT = n;
   renderTabs();
   render();
+}
+
+function poolHtml(){
+  if(CUR !== "dlt" && CUR !== "qxc") return "";
+  const p = DATA.pools && DATA.pools[CUR];
+  if(!p || !p.amount) return `<div class="pool-bar">当前奖池额度：暂无数据（运行一次数据更新后显示）</div>`;
+  return `<div class="pool-bar">当前奖池滚存：<b>${p.amount}</b><span>（截至第 ${p.issue} 期）</span></div>`;
 }
 
 function render(){
@@ -193,7 +242,7 @@ function render(){
       for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
-    h += `</tbody></table></div>`;
+    h += `</tbody></table></div>${poolHtml()}`;
     card.innerHTML = h;
   } else {
     const cfg = CFG[CUR];
@@ -241,7 +290,7 @@ function render(){
       });
       h += `</tr>`;
     }
-    h += `</tbody></table></div>`;
+    h += `</tbody></table></div>${poolHtml()}`;
     card.innerHTML = h;
   }
 }
@@ -251,6 +300,7 @@ document.getElementById("fs").onclick = () => {
   else document.exitFullscreen?.();
 };
 
+applyRotate();
 fetch("data.json?t=" + Date.now())
   .then(r => r.json())
   .then(js => { DATA = js; renderTabs(); render(); })
