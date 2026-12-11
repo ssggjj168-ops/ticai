@@ -66,21 +66,21 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t2{color:var(--green)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
-.pool-bar{padding:12px 14px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 10px;font-size:14px;color:#475569;border-radius:0;flex-shrink:0}
-.latest-balls{padding:8px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);border-radius:0 0 9px 9px;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
-.latest-balls .lb-title{font-size:14px;color:#334155;font-weight:700;white-space:nowrap;flex-shrink:0}
-.latest-balls .lb-title b{color:#c81d25}
-.latest-balls .lb-balls{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
-.ball{width:30px;height:30px;line-height:30px;border-radius:50%;color:#fff;font-size:14px;font-weight:800;text-align:center;flex-shrink:0}
-@media (max-width:420px){.latest-balls{padding:6px 8px;gap:6px}.latest-balls .lb-title{font-size:13px}.latest-balls .lb-balls{gap:4px}.ball{width:26px;height:26px;line-height:26px;font-size:13px}}
+.bottom-row{padding:10px 12px;background:rgba(255,255,255,.68);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--grp);border-radius:0 0 9px 9px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.bottom-row .pool-part{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}
+.bottom-row .latest-part{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0}
+.bottom-row .lb-title{font-size:17px;color:#334155;font-weight:800;white-space:nowrap;flex-shrink:0}
+.bottom-row .lb-balls{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:nowrap;flex-shrink:0}
+.ball{width:32px;height:32px;line-height:32px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;text-align:center;flex-shrink:0}
+@media (max-width:520px){.bottom-row{padding:8px;gap:8px}.bottom-row .pool-part{gap:4px}.bottom-row .latest-part{gap:6px}.bottom-row .lb-title{font-size:14px}.bottom-row .lb-balls{gap:4px}.ball{width:25px;height:25px;line-height:25px;font-size:13px}.bottom-row .pool-label{font-size:14px}.bottom-row .pool-amount{font-size:17px}}
+@media (max-width:380px){.bottom-row{padding:6px;gap:6px}.bottom-row .lb-title{font-size:13px}.bottom-row .lb-balls{gap:3px}.ball{width:22px;height:22px;line-height:22px;font-size:12px}.bottom-row .pool-label{font-size:13px}.bottom-row .pool-amount{font-size:16px}}
 .ball-blue{background:#2563eb}
 .ball-red{background:#dc2626}
 .ball-green{background:#258e1c}
 .ball-orange{background:#d97706}
 .ball-purple{background:#7c3aed}
-.pool-bar b,.pool-bar .pool-amount{color:#c81d25;font-size:19px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
-.pool-bar .pool-label{color:#64748b;font-size:13px;font-weight:600;letter-spacing:1px;white-space:nowrap}
-.pool-bar .pool-issue{color:#94a3b8;font-size:12px;white-space:nowrap}
+.bottom-row .pool-amount{color:#c81d25;font-size:21px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.bottom-row .pool-label{color:#334155;font-size:17px;font-weight:800;letter-spacing:1px;white-space:nowrap}
 .empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:15px}
 
 /* 30期：较大字体 */
@@ -230,16 +230,20 @@ function latestHtml(){
       return `<span class="ball ${cls}">${x}</span>`;
     }).join("");
   }
-  return `<div class="latest-balls"><span class="lb-title">最新 第<b>${latest.i}</b>期 开奖号码</span><span class="lb-balls">${balls}</span></div>`;
+  return `<span class="latest-part"><span class="lb-title">最新开奖号码</span><span class="lb-balls">${balls}</span></span>`;
 }
 
 function poolHtml(){
   if(CUR !== "dlt" && CUR !== "qxc") return "";
   const p = DATA.pools && DATA.pools[CUR];
-  if(!p || !p.amount) return `<div class="pool-bar">当前奖池额度：暂无数据（运行一次数据更新后显示）</div>`;
-  const label = CUR === "dlt" ? "当前奖池额度：" : "当前奖池滚存：";
+  if(!p || !p.amount) return `<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>`;
   const amt = String(p.amount).split("（")[0].split("(")[0];
-  return `<div class="pool-bar"><span class="pool-label">${label}</span><b class="pool-amount">${amt}</b><span class="pool-issue">（截至第 ${p.issue} 期）</span></div>`;
+  return `<span class="pool-part"><span class="pool-label">奖池公告</span><b class="pool-amount">${amt}</b></span>`;
+}
+function bottomHtml(){
+  const pool = poolHtml(), latest = latestHtml();
+  if(!pool && !latest) return "";
+  return `<div class="bottom-row">${pool}${latest}</div>`;
 }
 
 function render(){
@@ -287,7 +291,7 @@ function render(){
       for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
-    h += `</tbody></table></div>${poolHtml()}${latestHtml()}`;
+    h += `</tbody></table></div>${bottomHtml()}`;
     card.innerHTML = h;
   } else {
     const cfg = CFG[CUR];
@@ -334,7 +338,7 @@ function render(){
       });
       h += `</tr>`;
     }
-    h += `</tbody></table></div>${poolHtml()}${latestHtml()}`;
+    h += `</tbody></table></div>${bottomHtml()}`;
     card.innerHTML = h;
   }
 }
