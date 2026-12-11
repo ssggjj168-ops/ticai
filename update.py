@@ -1,4 +1,4 @@
-# 每天自动抓取体彩开奖号码（含开奖日期），写入 data.json
+# 每天自动抓取体彩开奖号码（含开奖日期与大乐透/七星彩奖池），写入 data.json
 import json, os, re, sys, time, datetime
 from curl_cffi import requests as cffi_requests
 
@@ -25,13 +25,25 @@ def valid_nums(nums, rng):
     return len(nums) == len(rng) and all(a <= v <= b for v, (a, b) in zip(nums, rng))
 
 
+def fmt_pool(val):
+    s = re.sub(r"[^\d.]", "", str(val))
+    if not s:
+        return ""
+    num = float(s)
+    if num >= 1e8:
+        return "%.2f 亿元（%s 元）" % (num / 1e8, "{:,.0f}".format(num))
+    if num >= 1e4:
+        return "%.2f 万元（%s 元）" % (num / 1e4, "{:,.0f}".format(num))
+    return "%s 元" % "{:,.0f}".format(num)
+
+
 def fetch_sporttery(no, ps, rng):
     url = URL.format(no=no, ps=ps)
     r = cffi_requests.get(url, headers=HEAD, impersonate="chrome124", timeout=20)
     r.raise_for_status()
     js = r.json()
-    out = []
-    for it in js["value"]["list"]:
+    out, pool = [], ""
+    for idx, it in enumerate(js["value"]["list"]):
         issue = str(it["lotteryDrawNum"]).strip()
         nums = [int(x) for x in str(it["lotteryDrawResult"]).split()]
         if valid_nums(nums, rng):
@@ -40,7 +52,9 @@ def fetch_sporttery(no, ps, rng):
             if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
                 row["d"] = d
             out.append(row)
-    return out
+        if idx == 0 and it.get("poolBalanceAfterdraw"):
+            pool = fmt_pool(it["poolBalanceAfterdraw"])
+    return out, pool
 
 
 def fetch_500(c500, rng):
@@ -81,15 +95,35 @@ def fetch_500(c500, rng):
     raise RuntimeError(str(last))
 
 
-def fetch_game(g):
+def fetch_500_pool(c500, issue):
     try:
-        rows = fetch_sporttery(g["no"], 100, g["rng"])
+        url = "https://kaijiang.500.com/shtml/%s/%s.shtml" % (c500, issue)
+        headers = {"User-Agent": HEAD["User-Agent"], "Referer": "https://kaijiang.500.com/"}
+        r = cffi_requests.get(url, headers=headers, impersonate="chrome124", timeout=15)
+        r.raise_for_status()
+        head = r.content[:800].lower()
+        enc = "gb18030" if (b"gb2312" in head or b"gbk" in head) else "utf-8"
+        html = r.content.decode(enc, errors="ignore")
+        txt = re.sub(r"<[^>]+>", " ", html)
+        m = re.search(r"奖池(?:滚存)?[^0-9]{0,20}([\d,]+(?:\.\d+)?)\s*元", txt)
+        return fmt_pool(m.group(1)) if m else ""
+    except Exception:
+        return ""
+
+
+def fetch_game(gk, g):
+    try:
+        rows, pool = fetch_sporttery(g["no"], 100, g["rng"])
         if rows:
-            return rows, "官网"
+            return rows, pool, "官网"
     except Exception as e1:
         try:
             rows = fetch_500(g["c500"], g["rng"])
-            return rows, "500网"
+            pool = ""
+            if gk in ("dlt", "qxc"):
+                latest_issue = max(rows, key=lambda r: int(r["i"]))["i"]
+                pool = fetch_500_pool(g["c500"], latest_issue)
+            return rows, pool, "500网"
         except Exception as e2:
             raise RuntimeError("官网(%s) / 500网(%s)" % (e1, e2))
     raise RuntimeError("官网返回数据为空")
@@ -103,10 +137,11 @@ def main():
     except Exception:
         old = {}
     games = old.get("games", {})
+    pools = old.get("pools", {})
     ok = 0
     for gk, g in GAMES.items():
         try:
-            rows, src = fetch_game(g)
+            rows, pool, src = fetch_game(gk, g)
             merged = {r["i"]: r for r in games.get(gk, [])}
             for r in rows:
                 prev = merged.get(r["i"], {})
@@ -115,6 +150,8 @@ def main():
                 merged[r["i"]] = r
             lst = sorted(merged.values(), key=lambda r: int(r["i"]))[-KEEP:]
             games[gk] = lst
+            if gk in ("dlt", "qxc") and pool:
+                pools[gk] = {"issue": lst[-1]["i"], "amount": pool}
             print("OK  [%s] %s 共%d期，最新第%s期 %s" % (src, gk, len(lst), lst[-1]["i"], lst[-1]["n"]))
             ok += 1
         except Exception as e:
@@ -123,7 +160,7 @@ def main():
         print("四个玩法都没抓到，data.json 保持不变")
         sys.exit(1)
     cst = datetime.timezone(datetime.timedelta(hours=8))
-    out = {"updated": datetime.datetime.now(cst).strftime("%Y-%m-%d %H:%M"), "games": games}
+    out = {"updated": datetime.datetime.now(cst).strftime("%Y-%m-%d %H:%M"), "games": games, "pools": pools}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     if ok < len(GAMES):
