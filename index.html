@@ -250,7 +250,7 @@ function prizeHtml(){
   const pz = DATA.prizes && DATA.prizes.dlt;
   if(!pz || String(pz.issue) !== String(latest.i)) return "";
   if(pz.first == null || pz.first_add == null) return "";
-  return `<span class="prize-part">一等奖 <b>${pz.first}注</b>，追加 <b>${pz.first_add}注</b></span>`;
+  return `<span class="prize-part">第${latest.i}期开奖：一等奖 <b>${pz.first}注</b>，追加 <b>${pz.first_add}注</b></span>`;
 }
 function bottomHtml(){
   const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
