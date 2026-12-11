@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#f2f4f8;--card:#ffffff;--fg:#1f2937;--mut:#7c8594;
-  --line:#edf0f5;--grp:#d5dce6;--zone:#9aa5b5;--hd:#f4f6f9;--side:#f8f9fb;--stripe:#fafbfe;
+  --line:#eaeef4;--grp:#d5dce6;--zone:#b8c2d0;--hd:#f4f6f9;--side:#f8f9fb;--stripe:#fafbfe;
   --red:#dc2626;--blue:#1d4ed8;--green:#258e1c;--orange:#d97706;--purple:#7c3aed;
 }
 *{box-sizing:border-box}
@@ -34,16 +34,24 @@ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;back
 th,td{border:1px solid var(--line);text-align:center;padding:0;height:25px;line-height:1}
 thead th{background:var(--hd);color:#334155;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1px solid var(--grp)}
 thead tr.sub-th th{background:#f7f8fa;color:#64748b;font-weight:500;font-size:11px;height:21px;top:25px;z-index:5}
+thead th.front-hd{background:#fdf2f2;color:#b91c1c}
+thead tr.sub-th th.front-sub{background:#fef7f7;color:#9f4a4a}
+thead th.back-hd{background:#eff6ff;color:#1d4ed8}
+thead tr.sub-th th.back-sub{background:#f5f9ff;color:#4b6fa5}
 tbody td.side{background:var(--side)}
 tbody tr:nth-child(even) td{background:var(--stripe)}
 tbody tr:nth-child(even) td.side{background:#f3f5f8}
+tbody td.front{background:#fffafa}
+tbody tr:nth-child(even) td.front{background:#fff4f4}
+tbody td.back{background:#f6faff}
+tbody tr:nth-child(even) td.back{background:#eef5ff}
 tbody tr.g5 td{border-bottom:1px solid var(--grp)}
 .col-is{width:54px;font-weight:700;color:#334155}
 .col-dt{width:46px;color:#475569;font-size:11px}
 .col-wk{width:28px;color:var(--mut);font-size:11px}
 .zone-sep{border-left:1.5px solid var(--zone) !important}
-.grp-even{background-color:#fafbfd}
-tbody tr:nth-child(even) td.grp-even{background-color:#f4f6fa}
+.grp-even{background-color:#f8fafd}
+tbody tr:nth-child(even) td.grp-even{background-color:#f1f5fb}
 .num,.dlt-r,.dlt-b{font-weight:700;font-size:12.5px}
 .dlt-r,.t0{color:var(--red)}
 .dlt-b,.t1{color:var(--blue)}
@@ -163,11 +171,11 @@ function render(){
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="col-dt">日期</th>
         <th rowspan="2" class="col-wk">周</th>
-        <th colspan="35" class="zone-sep" style="color:#1d4ed8">前区号码分布</th>
-        <th colspan="12" class="zone-sep" style="color:#dc2626">后区号码分布</th>
+        <th colspan="35" class="zone-sep front-hd">前区号码分布</th>
+        <th colspan="12" class="zone-sep back-hd">后区号码分布</th>
       </tr><tr class="sub-th">`;
-    for(let i=1;i<=35;i++) h += `<th class="${i===1?'zone-sep':''}">${i}</th>`;
-    for(let i=1;i<=12;i++) h += `<th class="${i===1?'zone-sep':''}">${i}</th>`;
+    for(let i=1;i<=35;i++) h += `<th class="front-sub ${i===1?'zone-sep':''}">${i}</th>`;
+    for(let i=1;i<=12;i++) h += `<th class="back-sub ${i===1?'zone-sep':''}">${i}</th>`;
     h += `</tr></thead><tbody>`;
     list.forEach((r, idx) => {
       const f = fmtDate(r.d);
@@ -176,17 +184,17 @@ function render(){
       const c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
       h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
       for(let i=1;i<=35;i++){
-        h += `<td class="${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="front ${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       for(let i=1;i<=12;i++){
-        h += `<td class="${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="back ${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
       h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
-      for(let i=1;i<=35;i++) h += `<td class="${i===1?'zone-sep':''}"></td>`;
-      for(let i=1;i<=12;i++) h += `<td class="${i===1?'zone-sep':''}"></td>`;
+      for(let i=1;i<=35;i++) h += `<td class="front ${i===1?'zone-sep':''}"></td>`;
+      for(let i=1;i<=12;i++) h += `<td class="back ${i===1?'zone-sep':''}"></td>`;
       h += `</tr>`;
     }
     h += `</tbody></table></div>`;
