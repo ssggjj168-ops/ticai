@@ -6,17 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
-  --bg:#f2f4f8;--card:#ffffff;--fg:#1f2937;--mut:#8b95a5;
-  --line:#e2e8f0;--grp:#334155;--hd:#f7f9fc;--stripe:#fafbfe;
-  --red:#dc2626;--blue:#1d4ed8;--green:#2e9e24;--orange:#ea8c15;--purple:#7c3aed;
+  --bg:#f2f4f8;--card:#ffffff;--fg:#1f2937;--mut:#7c8594;
+  --line:#edf0f5;--grp:#d0d7e2;--hd:#f3f5f8;--side:#f8f9fb;--stripe:#fafbfe;
+  --red:#dc2626;--blue:#1d4ed8;--green:#258e1c;--orange:#d97706;--purple:#7c3aed;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-.topbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:20}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:20}
 .brand{font-size:16px;font-weight:800;color:#c81d25;white-space:nowrap}
 .tabs,.periods{display:flex;gap:6px;flex-wrap:wrap}
-button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:var(--fg);cursor:pointer;transition:.15s}
+button{font:inherit;font-size:13px;padding:5px 11px;border-radius:6px;border:1px solid #d5dbe4;background:#fff;color:var(--fg);cursor:pointer;transition:.15s}
 button:hover{border-color:#94a3b8}
 button.on{background:#c81d25;border-color:#c81d25;color:#fff;font-weight:600}
 .periods button.on{background:#2563eb;border-color:#2563eb}
@@ -24,62 +24,53 @@ button.on{background:#c81d25;border-color:#c81d25;color:#fff;font-weight:600}
 .last b{color:#c81d25}
 .sp{flex:1}
 .upd{font-size:12px;color:var(--mut);white-space:nowrap}
-.wrap{flex:1;min-height:0;padding:12px;display:flex;justify-content:center;align-items:stretch}
-.card{width:100%;max-width:1400px;background:var(--card);border-radius:10px;box-shadow:0 4px 18px rgba(15,23,42,.07);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.dlt-banner{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;text-align:center;padding:12px 16px 10px;border-radius:9px 9px 0 0;flex-shrink:0}
-.dlt-banner h1{margin:0;font-size:21px;font-weight:800;letter-spacing:1px}
-.dlt-banner .sub{margin-top:4px;font-size:12px;opacity:.92}
-.pos-banner{background:#fff;text-align:center;padding:14px 16px 10px;border-bottom:1px solid var(--line);border-radius:9px 9px 0 0;flex-shrink:0}
-.pos-banner h1{margin:0;font-size:20px;font-weight:700;color:#1e293b}
-.tbl-scroll{flex:1;min-height:0;overflow:auto;padding-bottom:16px}
+.wrap{flex:1;min-height:0;padding:10px 12px;display:flex;justify-content:center;align-items:stretch}
+.card{width:100%;max-width:1400px;background:var(--card);border-radius:8px;box-shadow:0 2px 12px rgba(15,23,42,.06);border:1px solid #e2e6ed;display:flex;flex-direction:column;min-height:0}
+.banner{background:linear-gradient(135deg,#e02424,#c81d25);color:#fff;text-align:center;padding:12px 16px 10px;border-radius:7px 7px 0 0;flex-shrink:0}
+.banner h1{margin:0;font-size:21px;font-weight:800;letter-spacing:1px}
+.banner .sub{margin-top:4px;font-size:12px;opacity:.92}
+.tbl-scroll{flex:1;min-height:0;overflow:auto}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;background:#fff}
-th,td{border:1px solid var(--line);text-align:center;padding:0;height:26px;line-height:1}
-thead th{background:var(--hd);font-weight:700;position:sticky;top:0;z-index:6}
-thead tr.sub-th th{background:#f8fafc;color:#64748b;font-weight:600;font-size:11px;height:22px;top:26px;z-index:5}
+th,td{border:1px solid var(--line);text-align:center;padding:0;height:25px;line-height:1}
+thead th{background:var(--hd);color:#334155;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1px solid var(--grp)}
+thead tr.sub-th th{background:#f7f8fa;color:#64748b;font-weight:500;font-size:11px;height:21px;top:25px;z-index:5}
+tbody td.side{background:var(--side)}
 tbody tr:nth-child(even) td{background:var(--stripe)}
-tbody tr.g5 td{border-bottom:1.5px solid #94a3b8}
-tbody tr:last-child td{border-bottom:2px solid var(--grp)}
-.col-is{width:56px;font-weight:700;color:#334155}
-.col-dt{width:50px;color:#475569;font-size:11px}
-.col-wk{width:30px;color:var(--mut);font-size:11px}
-.col-iswk{width:82px;color:#334155;font-size:12px;font-weight:700}
-.col-iswk span{color:var(--mut);font-weight:400;margin-left:4px}
-.sep-l{border-left:2px solid var(--grp) !important}
-.sep-r{border-right:2px solid var(--grp) !important}
-.grp-hd{border-top:2px solid var(--grp) !important;border-bottom:2px solid currentColor !important}
-.grp-even{background-color:#f8fafc}
-tbody tr:nth-child(even) td.grp-even{background-color:#f1f5f9}
-.dlt-r{color:var(--red);font-weight:800;font-size:13px}
-.dlt-b{color:var(--blue);font-weight:800;font-size:13px}
-.ball{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.18)}
-.c0{background:var(--red)}.c1{background:var(--blue)}.c2{background:var(--green)}
-.c3{background:var(--orange)}.c4{background:var(--purple)}
-.t0{color:var(--red)}.t1{color:var(--blue)}.t2{color:var(--green)}
-.t3{color:var(--orange)}.t4{color:var(--purple)}
+tbody tr:nth-child(even) td.side{background:#f3f5f8}
+tbody tr.g5 td{border-bottom:1px solid var(--grp)}
+.col-is{width:54px;font-weight:700;color:#334155}
+.col-dt{width:46px;color:#475569;font-size:11px}
+.col-wk{width:28px;color:var(--mut);font-size:11px}
+.sep-l{border-left:1.5px solid var(--grp) !important}
+.sep-r{border-right:1.5px solid var(--grp) !important}
+.grp-even{background-color:#fafbfd}
+tbody tr:nth-child(even) td.grp-even{background-color:#f4f6fa}
+.num,.dlt-r,.dlt-b{font-weight:800;font-size:12.5px}
+.dlt-r,.t0{color:var(--red)}
+.dlt-b,.t1{color:var(--blue)}
+.t2{color:var(--green)}
+.t3{color:var(--orange)}
+.t4{color:var(--purple)}
 .empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:15px}
 
-/* 30期：更大字体和圆球 */
-.lim-30 table{font-size:15px}
-.lim-30 th,.lim-30 td{height:34px}
-.lim-30 thead tr.sub-th th{height:24px;font-size:12.5px;top:34px}
-.lim-30 .col-is{width:66px}.lim-30 .col-dt{width:56px;font-size:12.5px}.lim-30 .col-wk{width:34px;font-size:12.5px}
-.lim-30 .col-iswk{width:96px;font-size:13.5px}
-.lim-30 .dlt-r,.lim-30 .dlt-b{font-size:16px}
-.lim-30 .ball{width:25px;height:25px;font-size:13px}
+/* 30期：较大字体 */
+.lim-30 table{font-size:14.5px}
+.lim-30 th,.lim-30 td{height:33px}
+.lim-30 thead tr.sub-th th{height:24px;font-size:12px;top:33px}
+.lim-30 .col-is{width:64px}.lim-30 .col-dt{width:54px;font-size:12.5px}.lim-30 .col-wk{width:34px;font-size:12.5px}
+.lim-30 .num,.lim-30 .dlt-r,.lim-30 .dlt-b{font-size:15.5px}
 
-/* 50期：适中字体和圆球 */
-.lim-50 table{font-size:13.5px}
-.lim-50 th,.lim-50 td{height:30px}
-.lim-50 thead tr.sub-th th{height:22px;font-size:12px;top:30px}
-.lim-50 .col-is{width:60px}.lim-50 .col-dt{width:52px;font-size:12px}.lim-50 .col-wk{width:32px;font-size:12px}
-.lim-50 .col-iswk{width:88px;font-size:12.5px}
-.lim-50 .dlt-r,.lim-50 .dlt-b{font-size:14.5px}
-.lim-50 .ball{width:22px;height:22px;font-size:12px}
+/* 50期：适中字体 */
+.lim-50 table{font-size:13px}
+.lim-50 th,.lim-50 td{height:29px}
+.lim-50 thead tr.sub-th th{height:22px;font-size:11.5px;top:29px}
+.lim-50 .col-is{width:58px}.lim-50 .col-dt{width:50px;font-size:12px}.lim-50 .col-wk{width:30px;font-size:12px}
+.lim-50 .num,.lim-50 .dlt-r,.lim-50 .dlt-b{font-size:14px}
 
 @media (max-width:768px){
-  .wrap{padding:6px}.dlt-banner h1{font-size:17px}.pos-banner h1{font-size:16px}
-  .lim-30 th,.lim-30 td,.lim-50 th,.lim-50 td,th,td{height:26px}
-  .lim-30 .ball,.lim-50 .ball,.ball{width:19px;height:19px;font-size:10.5px}
+  .wrap{padding:6px}.banner h1{font-size:17px}
+  .lim-30 th,.lim-30 td,.lim-50 th,.lim-50 td,th,td{height:25px}
+  .lim-30 .num,.lim-50 .num,.num,.lim-30 .dlt-r,.lim-30 .dlt-b,.lim-50 .dlt-r,.lim-50 .dlt-b,.dlt-r,.dlt-b{font-size:12px}
 }
 </style>
 </head>
@@ -88,6 +79,7 @@ tbody tr:nth-child(even) td.grp-even{background-color:#f1f5f9}
   <div class="brand">体彩走势图</div>
   <div id="tabs" class="tabs"></div>
   <div id="periods" class="periods"></div>
+  <button id="ord" onclick="toggleOrder()"></button>
   <div id="last" class="last"></div>
   <div class="sp"></div>
   <div id="upd" class="upd"></div>
@@ -101,13 +93,13 @@ tbody tr:nth-child(even) td.grp-even{background-color:#f1f5f9}
 <script>
 const CFG = {
   dlt: {name:"大乐透", title:"大乐透开奖号码走势图", type:"dlt"},
-  pl3: {name:"排列3", title:"排列3走势图 · 基本走势", type:"pos", labels:["百位","十位","个位"], max:[9,9,9]},
-  pl5: {name:"排列5", title:"排列5走势图 · 基本走势", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
-  qxc: {name:"七星彩", title:"七星彩走势图 · 基本走势", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
+  pl3: {name:"排列3", title:"排列3开奖号码走势图", type:"pos", labels:["百位","十位","个位"], max:[9,9,9]},
+  pl5: {name:"排列5", title:"排列5开奖号码走势图", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
+  qxc: {name:"七星彩", title:"七星彩开奖号码走势图", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
 };
 const WK = ["日","一","二","三","四","五","六"];
 const BLANK_ROWS = 3;
-let DATA = null, CUR = "dlt", LIMIT = 100;
+let DATA = null, CUR = "dlt", LIMIT = 100, ORDER = "desc";
 
 function fmtDate(d){
   if(!d || d.length < 10) return {md:"", wk:""};
@@ -127,16 +119,23 @@ function renderTabs(){
   p.innerHTML = [30,50,100].map(n =>
     `<button class="${n===LIMIT?'on':''}" onclick="setLimit(${n})">${n}期</button>`
   ).join("");
+  document.getElementById("ord").textContent = ORDER === "desc" ? "降序(新→旧)" : "升序(旧→新)";
 }
 
 function setGame(k){
   CUR = k;
   LIMIT = (k === "dlt") ? 100 : 30;
+  ORDER = (k === "dlt") ? "desc" : "asc";
   renderTabs();
   render();
 }
 function setLimit(n){
   LIMIT = n;
+  renderTabs();
+  render();
+}
+function toggleOrder(){
+  ORDER = (ORDER === "desc") ? "asc" : "desc";
   renderTabs();
   render();
 }
@@ -155,39 +154,40 @@ function render(){
   document.getElementById("upd").textContent = DATA.updated ? ("更新：" + DATA.updated) : "";
 
   const rows = all.slice(-LIMIT);
+  const list = (ORDER === "desc") ? [...rows].reverse() : rows;
+  const sub = `统计区间: ${list[0].i} — ${list[list.length-1].i} 共 ${list.length} 期 | 体育彩票官方公告`;
+
   if(CFG[CUR].type === "dlt"){
-    const desc = [...rows].reverse();
-    let h = `<div class="dlt-banner"><h1>${CFG[CUR].title}</h1>
-      <div class="sub">统计区间: ${desc[0].i} — ${desc[desc.length-1].i} 共 ${desc.length} 期 | 体育彩票官方公告</div></div>
+    let h = `<div class="banner"><h1>${CFG[CUR].title}</h1><div class="sub">${sub}</div></div>
       <div class="tbl-scroll"><table><thead>
       <tr>
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="col-dt">日期</th>
         <th rowspan="2" class="col-wk">周</th>
-        <th colspan="35" class="sep-l grp-hd" style="color:#b91c1c">前区号码分布</th>
-        <th colspan="12" class="sep-l sep-r grp-hd" style="color:#1d4ed8">后区号码分布</th>
+        <th colspan="35" class="sep-l" style="color:#1d4ed8">前区号码分布</th>
+        <th colspan="12" class="sep-l" style="color:#dc2626">后区号码分布</th>
       </tr><tr class="sub-th">`;
     for(let i=1;i<=35;i++) h += `<th class="${i===1?'sep-l':''}">${i}</th>`;
-    for(let i=1;i<=12;i++) h += `<th class="${i===1?'sep-l':''}${i===12?' sep-r':''}">${i}</th>`;
+    for(let i=1;i<=12;i++) h += `<th class="${i===1?'sep-l':''}">${i}</th>`;
     h += `</tr></thead><tbody>`;
-    desc.forEach((r, idx) => {
+    list.forEach((r, idx) => {
       const f = fmtDate(r.d);
       const front = new Set(r.n.slice(0,5)), back = new Set(r.n.slice(5,7));
       const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
       const c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
-      h += `<tr class="${g5}"><td class="col-is">${r.i}</td><td class="col-dt">${f.md}</td><td class="col-wk">${f.wk}</td>`;
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
       for(let i=1;i<=35;i++){
         h += `<td class="${i===1?'sep-l':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       for(let i=1;i<=12;i++){
-        h += `<td class="${i===1?'sep-l':''}${i===12?' sep-r':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+        h += `<td class="${i===1?'sep-l':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
-      h += `<tr><td class="col-is"></td><td class="col-dt"></td><td class="col-wk"></td>`;
+      h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
       for(let i=1;i<=35;i++) h += `<td class="${i===1?'sep-l':''}"></td>`;
-      for(let i=1;i<=12;i++) h += `<td class="${i===1?'sep-l':''}${i===12?' sep-r':''}"></td>`;
+      for(let i=1;i<=12;i++) h += `<td class="${i===1?'sep-l':''}"></td>`;
       h += `</tr>`;
     }
     h += `</tbody></table></div>`;
@@ -195,42 +195,45 @@ function render(){
   } else {
     const cfg = CFG[CUR];
     const isQxc = (cfg.type === "qxc");
-    let h = `<div class="pos-banner"><h1>${cfg.title}</h1></div>
-      <div class="tbl-scroll"><table><thead><tr><th rowspan="2" class="col-iswk">期号</th>`;
+    let h = `<div class="banner"><h1>${cfg.title}</h1><div class="sub">${sub}</div></div>
+      <div class="tbl-scroll"><table><thead><tr>
+        <th rowspan="2" class="col-is">期号</th>
+        <th rowspan="2" class="col-dt">日期</th>
+        <th rowspan="2" class="col-wk">周</th>`;
     cfg.labels.forEach((lb, gi) => {
       const cls = isQxc ? "t1" : ("t" + (gi % 5));
       const bg = (gi % 2 === 1) ? "grp-even" : "";
-      h += `<th colspan="${cfg.max[gi]+1}" class="sep-l sep-r grp-hd ${cls} ${bg}">${lb}</th>`;
+      h += `<th colspan="${cfg.max[gi]+1}" class="sep-l ${cls} ${bg}">${lb}</th>`;
     });
     h += `</tr><tr class="sub-th">`;
     cfg.max.forEach((mx, gi) => {
       const bg = (gi % 2 === 1) ? "grp-even" : "";
       for(let v=0;v<=mx;v++){
-        h += `<th class="${v===0?'sep-l ':''}${v===mx?'sep-r ':''}${bg}">${v}</th>`;
+        h += `<th class="${v===0?'sep-l ':''}${bg}">${v}</th>`;
       }
     });
     h += `</tr></thead><tbody>`;
-    rows.forEach((r, idx) => {
+    list.forEach((r, idx) => {
       const f = fmtDate(r.d);
       const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
-      const qxcBall = (idx % 2 === 0) ? "c1" : "c0";
-      h += `<tr class="${g5}"><td class="col-iswk">${r.i}<span>${f.wk}</span></td>`;
+      const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-dt side">${f.md}</td><td class="col-wk side">${f.wk}</td>`;
       r.n.forEach((num, gi) => {
-        const bc = isQxc ? qxcBall : ("c" + (gi % 5));
+        const nc = isQxc ? qxcNum : ("t" + (gi % 5));
         const bg = (gi % 2 === 1) ? "grp-even" : "";
         for(let v=0;v<=cfg.max[gi];v++){
-          const bd = (v===0?"sep-l ":"") + (v===cfg.max[gi]?"sep-r ":"") + bg;
-          h += `<td class="${bd}">${v===num?`<span class="ball ${bc}">${v}</span>`:""}</td>`;
+          const bd = (v===0?"sep-l ":"") + bg;
+          h += `<td class="${bd}">${v===num?`<span class="num ${nc}">${v}</span>`:""}</td>`;
         }
       });
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
-      h += `<tr><td class="col-iswk"></td>`;
+      h += `<tr><td class="col-is side"></td><td class="col-dt side"></td><td class="col-wk side"></td>`;
       cfg.max.forEach((mx, gi) => {
         const bg = (gi % 2 === 1) ? "grp-even" : "";
         for(let v=0;v<=mx;v++){
-          h += `<td class="${v===0?'sep-l ':''}${v===mx?'sep-r ':''}${bg}"></td>`;
+          h += `<td class="${v===0?'sep-l ':''}${bg}"></td>`;
         }
       });
       h += `</tr>`;
