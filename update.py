@@ -111,6 +111,29 @@ def fetch_500_pool(c500, issue):
         return ""
 
 
+def fetch_dlt_prizes(issue):
+    # 东方财富大乐透开奖页是静态 HTML，含每期“一等奖 / 一等奖追加”注数表
+    # 体彩官网接口不返回注数，所以用它做注数来源；抓不到就返回 None，不报错
+    try:
+        url = "https://caipiao.eastmoney.com/Result/Category/dlt?type=dlt&id=25003"
+        headers = {"User-Agent": HEAD["User-Agent"], "Referer": "https://caipiao.eastmoney.com/"}
+        r = cffi_requests.get(url, headers=headers, impersonate="chrome124", timeout=20)
+        r.raise_for_status()
+        html = r.content.decode("utf-8", errors="ignore")
+        seg = html.split('id="%s"' % issue, 1)
+        if len(seg) < 2:
+            return None
+        seg = seg[1][:8000]
+        m1 = re.search(r"一等奖</td>\s*<td[^>]*>([\d,]+)</td>", seg)
+        m2 = re.search(r"一等奖追加</td>\s*<td[^>]*>([\d,]+)</td>", seg)
+        if not m1 or not m2:
+            return None
+        return {"issue": str(issue), "first": int(m1.group(1).replace(",", "")),
+                "first_add": int(m2.group(1).replace(",", ""))}
+    except Exception:
+        return None
+
+
 def fetch_game(gk, g):
     try:
         rows, pool = fetch_sporttery(g["no"], 100, g["rng"])
@@ -138,6 +161,7 @@ def main():
         old = {}
     games = old.get("games", {})
     pools = old.get("pools", {})
+    prizes = old.get("prizes", {})
     ok = 0
     for gk, g in GAMES.items():
         try:
@@ -152,6 +176,11 @@ def main():
             games[gk] = lst
             if gk in ("dlt", "qxc") and pool:
                 pools[gk] = {"issue": lst[-1]["i"], "amount": pool}
+            if gk == "dlt":
+                pz = fetch_dlt_prizes(lst[-1]["i"])
+                if pz:
+                    prizes["dlt"] = pz
+                    print("一等奖 [%s] %s注，追加 %s注" % (pz["issue"], pz["first"], pz["first_add"]))
             print("OK  [%s] %s 共%d期，最新第%s期 %s" % (src, gk, len(lst), lst[-1]["i"], lst[-1]["n"]))
             ok += 1
         except Exception as e:
@@ -160,7 +189,7 @@ def main():
         print("四个玩法都没抓到，data.json 保持不变")
         sys.exit(1)
     cst = datetime.timezone(datetime.timedelta(hours=8))
-    out = {"updated": datetime.datetime.now(cst).strftime("%Y-%m-%d %H:%M"), "games": games, "pools": pools}
+    out = {"updated": datetime.datetime.now(cst).strftime("%Y-%m-%d %H:%M"), "games": games, "pools": pools, "prizes": prizes}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     if ok < len(GAMES):
