@@ -13,12 +13,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:var(--fg);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #stage{width:100vw;height:100vh;display:flex;flex-direction:column;background:#ffffff;overflow:hidden}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:#f1f5f9;border-bottom:1.5px solid var(--grp);flex-wrap:nowrap;z-index:20;flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;background:#f1f5f9;border-bottom:1.5px solid var(--grp);flex-wrap:nowrap;z-index:20;flex-shrink:0}
 #stage.hide-top .topbar{display:none}
-.btn-grp{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}
-button.btn{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
+.btn-grp{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+button.btn{font:inherit;font-size:15px;font-weight:700;padding:6px 14px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
 button.btn.on{background:#d90000;border-color:#d90000;color:#ffffff}
-button.btn.sub.on{background:#0044cc;border-color:#0044cc;color:#ffffff}
 /* 电视遥控器焦点：粗金黄色外框 */
 button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(245,158,11,.35) !important}
 
@@ -32,7 +31,7 @@ th,td{border:1px solid var(--line);text-align:center;padding:0;line-height:1;min
 thead th{background:var(--hd);color:#1e293b;font-weight:800;position:sticky;top:0;z-index:6;border-bottom:1.5px solid var(--grp)}
 thead tr.sub-th th{background:#f8fafc;color:#334155;font-weight:800;z-index:5}
 
-/* 分区底色（清爽高对比） */
+/* 分区底色 */
 thead th.zh0{background:#fdebd2}thead tr.sub-th th.zs0{background:#fef5e7;color:#7c4d12}
 thead th.zh1{background:#dbeafe}thead tr.sub-th th.zs1{background:#eff6ff;color:#1e40af}
 thead th.zh2{background:#dcfce7}thead tr.sub-th th.zs2{background:#f0fdf4;color:#166534}
@@ -96,9 +95,6 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
       <button class="btn" data-game="pl5">排列五</button>
     </div>
     <div class="btn-grp" id="ctrlBtns">
-      <button class="btn sub" data-limit="30">30期</button>
-      <button class="btn sub" data-limit="50">50期</button>
-      <button class="btn sub" data-limit="100">100期</button>
       <button class="btn" id="rot">旋转</button>
       <button class="btn" id="fs">全屏</button>
     </div>
@@ -116,12 +112,11 @@ const CFG = {
   pl5: {name:"排列5", title:"排列五", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
   qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
 };
+const LIMIT = 45;
 const BLANK_ROWS = 3;
 let DATA = null;
 let CUR = localStorage.getItem("ticai_game") || "dlt";
-let LIMIT = parseInt(localStorage.getItem("ticai_limit") || "30", 10);
 if (!CFG[CUR]) CUR = "dlt";
-if (![30, 50, 100].includes(LIMIT)) LIMIT = 30;
 
 (function(){
   var g = null;
@@ -172,22 +167,12 @@ function renderTabs(){
   document.querySelectorAll("#gameBtns [data-game]").forEach(b => {
     b.classList.toggle("on", b.dataset.game === CUR);
   });
-  document.querySelectorAll("#ctrlBtns [data-limit]").forEach(b => {
-    b.classList.toggle("on", parseInt(b.dataset.limit, 10) === LIMIT);
-  });
 }
 
 function setGame(k){
   if(!CFG[k]) return;
   CUR = k;
   try { localStorage.setItem("ticai_game", CUR); } catch(e) {}
-  renderTabs();
-  render();
-}
-
-function setLimit(n){
-  LIMIT = n;
-  try { localStorage.setItem("ticai_limit", String(LIMIT)); } catch(e) {}
   renderTabs();
   render();
 }
@@ -254,7 +239,6 @@ function fitTVLayout(){
   const isQxc = (CUR === "qxc");
   const numCols = isDlt ? 47 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0);
 
-  // 期号列尽量紧凑，把宽度全部让给号码格子
   let isRatio = 0.052;
   if(isQxc) isRatio = 0.048;
   else if(CUR === "pl3") isRatio = 0.082;
@@ -268,7 +252,6 @@ function fitTVLayout(){
   if(colIs) colIs.style.width = issueW + "px";
   tbl.querySelectorAll("col.c-num").forEach(c => { c.style.width = cellW.toFixed(2) + "px"; });
 
-  // 标题高度
   const bannerEl = card.querySelector(".banner");
   if(bannerEl){
     const bh = Math.max(44, Math.min(68, Math.round(stageH * 0.036)));
@@ -293,23 +276,15 @@ function fitTVLayout(){
   const totalRows = bodyRows.length || 1;
   const availH = Math.max(180, wrapH - head1H - head2H - 2);
 
-  // 30期整屏铺满（格子大）；50/100期保持最小可读行高并可滚动
-  let rowH;
-  if(LIMIT <= 30){
-    rowH = Math.max(24, Math.floor(availH / totalRows));
-  } else if(LIMIT <= 50){
-    rowH = Math.max(32, Math.floor(availH / totalRows));
-  } else {
-    rowH = Math.max(32, Math.floor(availH / 40));
-  }
+  // 45期 + 3行空白（共48行）精确平分整屏高度，绝不溢出滚动
+  const rowH = Math.max(16, Math.floor(availH / totalRows));
 
-  // 字号拉满格子宽度（单位数更大、两位数收字距防切边）
-  const font1 = Math.max(11, Math.min(cellW * (isQxc ? 0.90 : 0.92), rowH * 0.72, 34));
-  const font2 = Math.max(10.5, Math.min(cellW * (isQxc ? 0.80 : 0.84), rowH * 0.68, 30));
+  const font1 = Math.max(11, Math.min(cellW * (isQxc ? 0.90 : 0.92), rowH * 0.74, 34));
+  const font2 = Math.max(10.5, Math.min(cellW * (isQxc ? 0.80 : 0.84), rowH * 0.70, 30));
   const subFont1 = Math.max(10, Math.min(cellW * 0.82, head2H * 0.66, 20));
   const subFont2 = Math.max(9.5, Math.min(cellW * 0.74, head2H * 0.62, 18));
   const mainFont = Math.max(12, Math.min(head1H * 0.52, 20));
-  const sideFont = Math.max(11, Math.min(issueW * 0.27, rowH * 0.54, 20));
+  const sideFont = Math.max(11, Math.min(issueW * 0.27, rowH * 0.56, 20));
 
   tr1Th.forEach(th => { th.style.fontSize = mainFont + "px"; });
   tr2Th.forEach(th => {
@@ -329,12 +304,12 @@ function fitTVLayout(){
     });
   });
 
-  scroll.scrollTop = scroll.scrollHeight;
+  scroll.scrollTop = 0;
 }
 
 function render(){
   const card = document.getElementById("card");
-  card.className = "card lim-" + LIMIT + " game-" + CUR;
+  card.className = "card game-" + CUR;
   if(!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length){
     card.innerHTML = `<div class="empty">暂无 ${CFG[CUR].name} 数据</div>`;
     return;
@@ -429,14 +404,9 @@ function render(){
   requestAnimationFrame(fitTVLayout);
 }
 
-// 按钮点击
 document.getElementById("gameBtns").addEventListener("click", e => {
   const b = e.target.closest("[data-game]");
   if(b) setGame(b.dataset.game);
-});
-document.getElementById("ctrlBtns").addEventListener("click", e => {
-  const b = e.target.closest("[data-limit]");
-  if(b) setLimit(parseInt(b.dataset.limit, 10));
 });
 document.getElementById("rot").onclick = () => {
   ROT = (ROT + 90) % 360;
@@ -445,7 +415,6 @@ document.getElementById("rot").onclick = () => {
   setTimeout(fitTVLayout, 30);
 };
 
-// 全屏（同时支持浏览器全屏与 APK 内隐藏顶栏纯享全屏）
 function showTop(){
   document.getElementById("stage").classList.remove("hide-top");
   setTimeout(fitTVLayout, 30);
@@ -465,7 +434,7 @@ document.getElementById("fs").onclick = () => {
   }
 };
 
-// 电视遥控器全按钮导航（左/右键切按钮，上下键滚表格，确定键点击，返回键呼出顶栏）
+// 电视遥控器导航
 const NAV_ELS = Array.from(document.querySelectorAll("#topbar button.btn"));
 let navIdx = 0;
 function setNavFocus(i){
@@ -504,18 +473,8 @@ document.addEventListener("keydown", (e) => {
     document.exitFullscreen?.().catch(() => {});
     return;
   }
-  if(isLeft){ setNavFocus(navIdx - 1); e.preventDefault(); }
-  else if(isRight){ setNavFocus(navIdx + 1); e.preventDefault(); }
-  else if(isUp){
-    const sc = document.querySelector(".tbl-scroll");
-    if(sc) sc.scrollTop -= 150;
-    e.preventDefault();
-  }
-  else if(isDown){
-    const sc = document.querySelector(".tbl-scroll");
-    if(sc) sc.scrollTop += 150;
-    e.preventDefault();
-  }
+  if(isLeft || isUp){ setNavFocus(navIdx - 1); e.preventDefault(); }
+  else if(isRight || isDown){ setNavFocus(navIdx + 1); e.preventDefault(); }
   else if(isEnter || isSpace){
     NAV_ELS[navIdx].click();
     e.preventDefault();
