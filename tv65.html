@@ -311,7 +311,7 @@ function fitTVLayout(){
   const isPl3 = (CUR === "pl3");
   const isPl5 = (CUR === "pl5");
 
-  // 先设置红金大招牌高度（约 5 个格子高：720p ~92px，1080p ~138px）
+  // 红金大招牌高度（约 5 个格子高：720p ~92px，1080p ~138px）
   const bannerEl = card.querySelector(".banner");
   if(bannerEl){
     const bh = Math.max(82, Math.min(144, Math.round(stageH * 0.072)));
@@ -323,16 +323,17 @@ function fitTVLayout(){
   }
 
   const tblW = Math.floor(scroll.clientWidth || stageW);
-  let issueW = 46;
+  let issueW = 42;
   let winW = 0;
   let statW = 0;
   let numCols = 47;
 
   if(isDlt){
-    issueW = Math.max(46, Math.round(tblW * 0.052));
+    issueW = Math.max(42, Math.round(tblW * 0.052));
     numCols = 47;
   } else if(isQxc){
-    issueW = Math.max(40, Math.round(tblW * 0.048));
+    // 七星彩期号去掉前两位后只需 3 位宽，省出约 14px 给七位
+    issueW = Math.max(26, Math.round(tblW * 0.036));
     numCols = 75;
   } else if(isPl3){
     issueW = Math.max(48, Math.round(tblW * 0.068));
@@ -349,7 +350,7 @@ function fitTVLayout(){
   const weights = [];
   let totalWeight = 0;
   for(let i = 0; i < numCols; i++){
-    const w = (isQxc && i >= numCols - 5) ? 1.38 : 1.0;
+    const w = (isQxc && i >= numCols - 5) ? 1.55 : 1.0;
     weights.push(w);
     totalWeight += w;
   }
@@ -388,7 +389,7 @@ function fitTVLayout(){
   }
 
   const cellW1 = colWs[0] || 9;
-  const cellW2 = isQxc ? (colWs[numCols - 1] || 12) : cellW1;
+  const cellW2 = isQxc ? (colWs[numCols - 1] || 13) : cellW1;
 
   const wrapH = scroll.clientHeight;
   const head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.026)));
@@ -411,20 +412,22 @@ function fitTVLayout(){
 
   const font1 = isQxc
     ? Math.round(Math.max(10, Math.min(cellW1 * 1.15, baseRowH * 0.60, 30)))
-    : Math.round(Math.max(12, Math.min(cellW1 * 0.92, baseRowH * 0.66, 32)));
+    : Math.round(Math.max(12, Math.min(cellW1 * 0.90, baseRowH * 0.64, 32)));
   const font2 = isQxc
-    ? Math.round(Math.max(8, Math.min(cellW2 * 0.76, baseRowH * 0.56, 26)))
-    : font1;
+    ? Math.round(Math.max(9, Math.min(cellW2 * 0.78, baseRowH * 0.58, 26)))
+    : Math.round(Math.max(10, Math.min(cellW1 * 0.78, baseRowH * 0.60, 28)));
 
   const subFont1 = isQxc
     ? Math.round(Math.max(9, Math.min(cellW1 * 0.95, head2H * 0.64, 18)))
     : Math.round(Math.max(10, Math.min(cellW1 * 0.80, head2H * 0.64, 19)));
   const subFont2 = isQxc
-    ? Math.round(Math.max(7, Math.min(cellW2 * 0.72, head2H * 0.58, 16)))
-    : subFont1;
+    ? Math.round(Math.max(8, Math.min(cellW2 * 0.72, head2H * 0.58, 16)))
+    : Math.round(Math.max(9, Math.min(cellW1 * 0.70, head2H * 0.56, 17)));
 
   const mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
-  const sideFont = Math.round(Math.max(10, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
+  const sideFont = isQxc
+    ? Math.round(Math.max(10, Math.min(issueW * 0.40, baseRowH * 0.52, 20)))
+    : Math.round(Math.max(10, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
   const winFont = Math.round(Math.max(12, Math.min((winW || 46) * 0.30, baseRowH * 0.56, 22)));
   const statFont = Math.round(Math.max(11, Math.min((statW || 32) * 0.45, baseRowH * 0.58, 22)));
 
@@ -432,7 +435,7 @@ function fitTVLayout(){
   tr2Th.forEach(th => {
     const is2 = th.textContent.length >= 2;
     th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
-    th.style.letterSpacing = (isQxc && is2) ? "-0.6px" : "";
+    th.style.letterSpacing = is2 ? (isQxc ? "-0.5px" : "-0.5px") : "";
   });
 
   bodyRows.forEach((tr, idx) => {
@@ -446,7 +449,7 @@ function fitTVLayout(){
     tr.querySelectorAll(".num, .dlt-r, .dlt-b").forEach(sp => {
       const is2 = sp.textContent.length >= 2;
       sp.style.fontSize = (is2 ? font2 : font1) + "px";
-      sp.style.letterSpacing = (isQxc && is2) ? "-0.6px" : "";
+      sp.style.letterSpacing = is2 ? "-0.5px" : "";
     });
   });
 
@@ -498,7 +501,6 @@ function render(){
     h += `</tbody></table></div>${bottomHtml()}`;
     card.innerHTML = h;
   } else if(CUR === "pl3"){
-    const cfg = CFG.pl3;
     let h = `${topBanner}<div class="tbl-scroll"><table><colgroup><col class="c-is"><col class="c-win">`;
     for(let i=0;i<40;i++) h += `<col class="c-num">`;
     h += `</colgroup><thead><tr>
@@ -607,7 +609,8 @@ function render(){
     list.forEach((r, idx) => {
       const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
       const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
-      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>`;
+      const issueTxt = (isQxc && String(r.i).length >= 5) ? String(r.i).slice(2) : r.i;
+      h += `<tr class="${g5}"><td class="col-is side">${issueTxt}</td>`;
       r.n.forEach((num, gi) => {
         const zi = isQxc ? (gi % 2) : (gi % 5);
         const nc = isQxc ? qxcNum : ("t" + (gi % 5));
