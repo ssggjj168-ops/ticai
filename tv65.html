@@ -235,13 +235,8 @@ function setGame(k){
   render();
 }
 
-function bannerHtml(list){
-  const firstI = list.length ? list[0].i : "";
-  const lastI = list.length ? list[list.length - 1].i : "";
-  const sub = (firstI && lastI)
-    ? `中国体育彩票 · 第 ${firstI} — ${lastI} 期历史开奖号码走势图`
-    : `中国体育彩票历史开奖号码走势图`;
-  return `<div class="banner"><h1>${CFG[CUR].title}</h1><div class="banner-sub">${sub}</div></div>`;
+function bannerHtml(){
+  return `<div class="banner"><h1>${CFG[CUR].title}</h1><div class="banner-sub">中国体育彩票历史开奖号码走势图</div></div>`;
 }
 
 function latestHtml(){
@@ -465,7 +460,7 @@ function render(){
   }
   const limit = CFG[CUR].limit || 40;
   const list = DATA.games[CUR].slice(-limit);
-  const topBanner = bannerHtml(list);
+  const topBanner = bannerHtml();
 
   if(CUR === "dlt"){
     let h = `${topBanner}<div class="tbl-scroll"><table><colgroup><col class="c-is">`;
