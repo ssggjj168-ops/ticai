@@ -85,7 +85,6 @@ tbody td.z2{background:#f1fcf4}tbody tr:nth-child(even) td.z2{background:#e0f7e6
 tbody td.z3{background:#fffdf0}tbody tr:nth-child(even) td.z3{background:#fcf3d2}
 tbody td.z4{background:#f8f5ff}tbody tr:nth-child(even) td.z4{background:#ede5ff}
 
-/* 每5期横线与分区竖线 */
 tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 .zone-sep{border-left:1.5px solid #8b9bb0 !important}
 
@@ -98,7 +97,6 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 .t3{color:#b45309}
 .t4{color:#6d28d9}
 
-/* 底部两行 */
 .prize-row{
   position:relative;
   min-height:30px;
@@ -167,6 +165,15 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 </div>
 <script>
 (function(){
+  var DATA = null;
+  try{ localStorage.setItem("ticai_boot_status", "pending"); }catch(e){}
+  var bootGuardTimer = setTimeout(function(){
+    if(!DATA){
+      try{ localStorage.setItem("ticai_boot_status", "pending"); }catch(e){}
+      location.replace("./index.html?reset=1");
+    }
+  }, 15000);
+
   var CFG = {
     dlt: {name:"大乐透", title:"超级大乐透", type:"dlt", limit:40},
     pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["第一位","第二位","第三位"], max:[9,9,9], limit:40},
@@ -175,7 +182,6 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
   };
   var BLANK_ROWS = 3;
   var IDLE_MS = 60000;
-  var DATA = null;
   var CUR = "dlt";
   try{
     var sg = localStorage.getItem("ticai_game");
@@ -507,6 +513,9 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
       card.innerHTML = '<div class="empty">暂无 ' + CFG[CUR].name + ' 数据</div>';
       return;
     }
+    clearTimeout(bootGuardTimer);
+    try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(e){}
+
     var limit = CFG[CUR].limit || 40;
     var arr = DATA.games[CUR];
     var list = arr.slice(Math.max(0, arr.length - limit));
@@ -750,6 +759,7 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 
   document.getElementById("home").onclick = function(){
     resetIdle();
+    try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(e){}
     location.href = "./index.html?reset=1";
   };
 
@@ -766,11 +776,12 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     resetIdle();
   });
 
-  // 电视遥控器导航
+  // 电视遥控器导航（2秒内连按2次返回键强制回选尺寸界面）
   var navNodeList = document.querySelectorAll("#topbar button.btn");
   var NAV_ELS = [];
   for(var ni = 0; ni < navNodeList.length; ni++) NAV_ELS.push(navNodeList[ni]);
   var navIdx = 0;
+  var lastBackTs = 0;
 
   function setNavFocus(i){
     navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
@@ -804,6 +815,17 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
 
     resetIdle();
+    if(isBack){
+      var now = Date.now();
+      if(now - lastBackTs < 2000){
+        try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(err){}
+        location.href = "./index.html?reset=1";
+        if(e.preventDefault) e.preventDefault();
+        return;
+      }
+      lastBackTs = now;
+    }
+
     var st = document.getElementById("stage");
     if(hasClass(st, "hide-top")){
       showTop();
