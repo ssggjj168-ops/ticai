@@ -160,6 +160,14 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   </div>
 </div>
 <script>
+try{ localStorage.setItem("ticai_boot_status", "pending"); }catch(e){}
+var bootGuardTimer = setTimeout(function(){
+  if(!DATA){
+    try{ localStorage.setItem("ticai_boot_status", "pending"); }catch(e){}
+    location.replace("./index.html?reset=1");
+  }
+}, 15000);
+
 const CFG = {
   dlt: {name:"大乐透", title:"超级大乐透", type:"dlt", limit:40},
   pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["第一位","第二位","第三位"], max:[9,9,9], limit:40},
@@ -306,7 +314,6 @@ function fitTVLayout(){
   const isPl3 = (CUR === "pl3");
   const isPl5 = (CUR === "pl5");
 
-  // 红金大招牌高度（约 5 个格子高：720p ~92px，1080p ~138px）
   const bannerEl = card.querySelector(".banner");
   if(bannerEl){
     const bh = Math.max(82, Math.min(144, Math.round(stageH * 0.072)));
@@ -327,7 +334,6 @@ function fitTVLayout(){
     issueW = Math.max(42, Math.round(tblW * 0.052));
     numCols = 47;
   } else if(isQxc){
-    // 七星彩期号去掉前两位后只需 3 位宽，省出约 14px 给七位
     issueW = Math.max(26, Math.round(tblW * 0.036));
     numCols = 75;
   } else if(isPl3){
@@ -369,7 +375,6 @@ function fitTVLayout(){
   tbl.querySelectorAll("col.c-stat").forEach(c => { c.style.width = statW + "px"; });
   tbl.querySelectorAll("col.c-num").forEach((c, idx) => { c.style.width = (colWs[idx] || 8) + "px"; });
 
-  // 大乐透底部第一行精确对齐：奖情对齐1号列，奖池对齐30号列
   if(isDlt){
     const row1 = document.getElementById("dltRow1");
     if(row1){
@@ -458,6 +463,9 @@ function render(){
     card.innerHTML = `<div class="empty">暂无 ${CFG[CUR].name} 数据</div>`;
     return;
   }
+  clearTimeout(bootGuardTimer);
+  try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(e){}
+
   const limit = CFG[CUR].limit || 40;
   const list = DATA.games[CUR].slice(-limit);
   const topBanner = bannerHtml();
@@ -677,6 +685,7 @@ function hideTop(){
 }
 document.getElementById("home").onclick = () => {
   resetIdle();
+  try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(e){}
   location.href = "./index.html?reset=1";
 };
 
@@ -693,9 +702,10 @@ document.addEventListener("touchstart", () => {
   resetIdle();
 });
 
-// 电视遥控器导航
+// 电视遥控器导航（2秒内连按2次返回键强制回选尺寸界面）
 const NAV_ELS = Array.from(document.querySelectorAll("#topbar button.btn"));
 let navIdx = 0;
+let lastBackTs = 0;
 function setNavFocus(i){
   navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
   NAV_ELS.forEach((el, j) => el.classList.toggle("remote-focus", j === navIdx));
@@ -721,6 +731,17 @@ document.addEventListener("keydown", (e) => {
   if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
 
   resetIdle();
+  if(isBack){
+    const now = Date.now();
+    if(now - lastBackTs < 2000){
+      try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(err){}
+      location.href = "./index.html?reset=1";
+      e.preventDefault();
+      return;
+    }
+    lastBackTs = now;
+  }
+
   const st = document.getElementById("stage");
   if(st.classList.contains("hide-top")){
     showTop();
@@ -730,7 +751,6 @@ document.addEventListener("keydown", (e) => {
   }
 
   if(isBack){
-    document.exitFullscreen?.().catch(() => {});
     hideTop();
     return;
   }
