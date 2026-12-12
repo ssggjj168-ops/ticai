@@ -661,7 +661,7 @@ document.getElementById("gameBtns").addEventListener("click", e => {
 
 document.getElementById("ref").onclick = () => {
   resetIdle();
-  load(true);
+  location.replace(location.pathname + "?v=" + Date.now() + "#" + CUR);
 };
 
 document.getElementById("rot").onclick = () => {
