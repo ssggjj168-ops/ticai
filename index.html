@@ -62,6 +62,7 @@ table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;backgro
 th,td{border:1px solid var(--line);text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
 thead th{background:var(--hd);color:#0f172a;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1.5px solid var(--grp)}
 thead tr.sub-th th{background:#f8fafc;color:#1e293b;font-weight:700;z-index:5}
+thead th.col-stat{white-space:normal;line-height:1.15}
 
 /* 明亮高对比分区底色 */
 thead th.zh0{background:#fde6c8}thead tr.sub-th th.zs0{background:#fef3e2;color:#7c4d12}
@@ -84,6 +85,8 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 
 .col-is{font-weight:700;color:#0f172a}
 .col-win{font-weight:700;color:#0044dd;letter-spacing:1.5px}
+.col-kd{font-weight:700;color:#0044dd}
+.col-hw{font-weight:700;color:#dc0000}
 .num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;transform:scaleY(1.18);transform-origin:center center}
 .dlt-r,.t0{color:var(--red)}
 .dlt-b,.t1{color:var(--blue)}
@@ -118,6 +121,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   table.mobile-scroll thead tr.sub-th th{height:26px;top:34px;font-size:13px}
   table.mobile-scroll .col-is{width:76px}
   table.mobile-scroll .col-win{width:70px}
+  table.mobile-scroll .col-stat{width:34px}
   table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;transform:none}
 }
 </style>
@@ -145,8 +149,8 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 <script>
 const CFG = {
   dlt: {name:"大乐透", title:"超级大乐透", type:"dlt"},
-  pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["百位","十位","个位"], max:[9,9,9]},
-  pl5: {name:"排列5", title:"排列五", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
+  pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["第一位","第二位","第三位"], max:[9,9,9]},
+  pl5: {name:"排列5", title:"排列五", type:"pl5", labels:["第一位","第二位","第三位","第四位","第五位"], max:[9,9,9,9,9]},
   qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
 };
 const LIMIT = 40;
@@ -278,23 +282,26 @@ function fitTVLayout(){
 
   const isDlt = (CUR === "dlt");
   const isPl3 = (CUR === "pl3");
+  const isPl5 = (CUR === "pl5");
   const isQxc = (CUR === "qxc");
   const numCols = isDlt ? 47 : (isPl3 ? 40 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0));
 
-  let isRatio = 0.050, winRatio = 0;
+  let isRatio = 0.050, winRatio = 0, statRatio = 0;
   if(isQxc) isRatio = 0.046;
   else if(isPl3){ isRatio = 0.062; winRatio = 0.072; }
-  else if(CUR === "pl5") isRatio = 0.058;
+  else if(isPl5){ isRatio = 0.054; statRatio = 0.028; }
 
   const tblW = scroll.clientWidth || stageW;
   const issueW = Math.max(46, Math.round(tblW * isRatio));
   const winW = winRatio ? Math.max(54, Math.round(tblW * winRatio)) : 0;
-  const cellW = (tblW - issueW - winW) / numCols;
+  const statW = statRatio ? Math.max(24, Math.round(tblW * statRatio)) : 0;
+  const cellW = (tblW - issueW - winW - statW * 2) / numCols;
 
   const colIs = tbl.querySelector("col.c-is");
   const colWin = tbl.querySelector("col.c-win");
   if(colIs) colIs.style.width = issueW + "px";
   if(colWin) colWin.style.width = winW + "px";
+  tbl.querySelectorAll("col.c-stat").forEach(c => { c.style.width = statW + "px"; });
   tbl.querySelectorAll("col.c-num").forEach(c => { c.style.width = cellW.toFixed(2) + "px"; });
 
   const bannerEl = card.querySelector(".banner");
@@ -333,8 +340,12 @@ function fitTVLayout(){
   const mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
   const sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
   const winFont = winW ? Math.round(Math.max(11, Math.min(winW * 0.24, baseRowH * 0.56, 22))) : 0;
+  const statThFont = statW ? Math.round(Math.max(10, Math.min(statW * 0.44, 16))) : 0;
+  const statTdFont = statW ? Math.round(Math.max(12, Math.min(statW * 0.56, baseRowH * 0.60, 22))) : 0;
 
-  tr1Th.forEach(th => { th.style.fontSize = mainFont + "px"; });
+  tr1Th.forEach(th => {
+    th.style.fontSize = (th.classList.contains("col-stat") ? statThFont : mainFont) + "px";
+  });
   tr2Th.forEach(th => {
     const is2 = th.textContent.length >= 2;
     th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
@@ -348,6 +359,7 @@ function fitTVLayout(){
     if(isTd) isTd.style.fontSize = sideFont + "px";
     const winTd = tr.querySelector(".col-win");
     if(winTd) winTd.style.fontSize = winFont + "px";
+    tr.querySelectorAll(".col-stat").forEach(td => { td.style.fontSize = statTdFont + "px"; });
     tr.querySelectorAll(".num, .dlt-r, .dlt-b").forEach(sp => {
       const is2 = sp.textContent.length >= 2;
       sp.style.fontSize = (is2 ? font2 : font1) + "px";
@@ -409,9 +421,9 @@ function render(){
     h += `</colgroup><thead><tr>
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="col-win zone-sep">开奖号</th>
-        <th colspan="10" class="zone-sep zh0 t0">百位</th>
-        <th colspan="10" class="zone-sep zh1 t1">十位</th>
-        <th colspan="10" class="zone-sep zh2 t2">个位</th>
+        <th colspan="10" class="zone-sep zh0 t0">第一位</th>
+        <th colspan="10" class="zone-sep zh1 t1">第二位</th>
+        <th colspan="10" class="zone-sep zh2 t2">第三位</th>
         <th colspan="10" class="zone-sep zh3 t3">组选分布</th>
       </tr><tr class="sub-th">`;
     for(let g=0;g<4;g++){
@@ -425,14 +437,12 @@ function render(){
       const cnt = {};
       r.n.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
       h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-win side zone-sep">${r.n.join(" ")}</td>`;
-      // 百位、十位、个位
       const posCls = ["t0", "t1", "t2"];
       r.n.forEach((num, gi) => {
         for(let v=0;v<=9;v++){
           h += `<td class="z${gi} ${v===0?'zone-sep':''}">${v===num?`<span class="num ${posCls[gi]}">${v}</span>`:""}</td>`;
         }
       });
-      // 组选分布放最后（普通蓝字，重号红字）
       for(let v=0;v<=9;v++){
         const c = cnt[v] ? (cnt[v] > 1 ? "t0" : "t1") : "";
         h += `<td class="z3 ${v===0?'zone-sep':''}">${cnt[v]?`<span class="num ${c}">${v}</span>`:""}</td>`;
@@ -453,11 +463,13 @@ function render(){
     card.innerHTML = h;
   } else {
     const cfg = CFG[CUR];
+    const isPl5 = (cfg.type === "pl5");
     const isQxc = (cfg.type === "qxc");
     const totalNumCols = cfg.max.reduce((s, m) => s + m + 1, 0);
     let h = `${bannerHtml(cfg.title, list)}
       <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
     for(let i=0;i<totalNumCols;i++) h += `<col class="c-num">`;
+    if(isPl5) h += `<col class="c-stat"><col class="c-stat">`;
     h += `</colgroup><thead><tr>
         <th rowspan="2" class="col-is">期号</th>`;
     cfg.labels.forEach((lb, gi) => {
@@ -465,6 +477,9 @@ function render(){
       const cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
       h += `<th colspan="${cfg.max[gi]+1}" class="zone-sep zh${zi} ${cls}">${lb}</th>`;
     });
+    if(isPl5){
+      h += `<th rowspan="2" class="col-stat zone-sep">跨<br>度</th><th rowspan="2" class="col-stat">和<br>尾</th>`;
+    }
     h += `</tr><tr class="sub-th">`;
     cfg.max.forEach((mx, gi) => {
       const zi = isQxc ? (gi % 2) : (gi % 5);
@@ -485,6 +500,11 @@ function render(){
           h += `<td class="${bd}">${v===num?`<span class="num ${nc}">${v}</span>`:""}</td>`;
         }
       });
+      if(isPl5){
+        const kd = Math.max(...r.n) - Math.min(...r.n);
+        const hw = r.n.reduce((a, b) => a + b, 0) % 10;
+        h += `<td class="col-stat col-kd side zone-sep">${kd}</td><td class="col-stat col-hw side">${hw}</td>`;
+      }
       h += `</tr>`;
     });
     for(let b=0;b<BLANK_ROWS;b++){
@@ -496,6 +516,7 @@ function render(){
           h += `<td class="z${zi} ${v===0?'zone-sep':''}"></td>`;
         }
       });
+      if(isPl5) h += `<td class="col-stat side zone-sep"></td><td class="col-stat side"></td>`;
       h += `</tr>`;
     }
     h += `</tbody></table></div>${bottomHtml()}`;
