@@ -1,0 +1,40 @@
+name: Update Posters List
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'posters/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-posters-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate posters.json
+        run: |
+          python3 - << 'EOF'
+          import json, os
+          os.makedirs("posters", exist_ok=True)
+          exts = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+          files = sorted(
+              "posters/" + f
+              for f in os.listdir("posters")
+              if f.lower().endswith(exts) and not f.startswith(".")
+          )
+          with open("posters.json", "w", encoding="utf-8") as fp:
+              json.dump({"posters": files}, fp, ensure_ascii=False, indent=2)
+          EOF
+      - name: Commit posters.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add posters.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update posters.json"
+            git push
+          fi
