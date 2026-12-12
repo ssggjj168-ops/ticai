@@ -1,768 +1,513 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>体彩走势图 - 65寸</title>
+<meta charset="utf-8">
+<title>体彩走势图</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-html,body{
-  width:100%;height:100%;overflow:hidden;
-  background:#eef2f7;
-  font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",Arial,sans-serif;
-  color:#1e293b;
-  user-select:none;
+:root{
+  --bg:#ffffff;--fg:#0f172a;--mut:#475569;
+  --line:#c8d3e3;--grp:#8b9bb0;--hd:#eef2f7;--side:#f8fafc;
+  --red:#dc0000;--blue:#0044dd;--green:#15803d;--orange:#b45309;--purple:#6d28d9;
 }
-#stage{
-  position:fixed;
-  top:0;left:0;
-  width:100%;height:100%;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-orient:vertical;
-  -webkit-flex-direction:column;
-  flex-direction:column;
-  background:#ffffff;
-  overflow:hidden;
-  -webkit-transform-origin:top left;
-  transform-origin:top left;
-}
-.topbar{
-  -webkit-flex:0 0 auto;
-  flex:0 0 auto;
-  height:44px;
-  background:#1e293b;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-align:center;
-  -webkit-align-items:center;
-  align-items:center;
-  -webkit-box-pack:justify;
-  -webkit-justify-content:space-between;
-  justify-content:space-between;
-  padding:0 10px;
-  gap:6px;
-  border-bottom:1px solid #334155;
-}
-body.hide-top .topbar{display:none;}
-.nav-group{
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-align:center;
-  -webkit-align-items:center;
-  align-items:center;
-  gap:6px;
-}
-.btn{
-  border:none;
-  outline:none;
-  background:#334155;
-  color:#e2e8f0;
-  font-size:14px;
-  font-weight:700;
-  padding:6px 12px;
-  border-radius:6px;
-  cursor:pointer;
-  white-space:nowrap;
-  margin-right:4px;
-}
-.btn.active{background:#dc2626;color:#ffffff;}
-.btn:focus,.btn.focused{
-  box-shadow:0 0 0 2px #facc15;
-  background:#475569;
-  color:#ffffff;
-}
-.btn.active:focus,.btn.active.focused{background:#dc2626;}
-#card{
-  -webkit-flex:1 1 auto;
-  flex:1 1 auto;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-orient:vertical;
-  -webkit-flex-direction:column;
-  flex-direction:column;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  background:#ffffff;
-}
-.hdr{
-  -webkit-flex:0 0 auto;
-  flex:0 0 auto;
-  background:linear-gradient(180deg,#b91c1c 0%,#881313 100%);
-  color:#ffffff;
-  text-align:center;
-  padding:8px 10px 7px;
-  border-bottom:2px solid #7f1d1d;
-}
-.hdr-title{
-  font-size:28px;
-  font-weight:900;
-  letter-spacing:4px;
-  line-height:1.15;
-  text-shadow:0 1px 2px rgba(0,0,0,0.35);
-}
-.hdr-sub{
-  font-size:13px;
-  font-weight:600;
-  color:#fef08a;
-  margin-top:2px;
-  letter-spacing:1px;
-}
-.tbl-wrap{
-  -webkit-flex:1 1 auto;
-  flex:1 1 auto;
-  width:100%;
-  overflow:hidden;
-  background:#ffffff;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-pack:center;
-  -webkit-justify-content:center;
-  justify-content:center;
-  -webkit-box-align:stretch;
-  -webkit-align-items:stretch;
-  align-items:stretch;
-}
-table.chart{
-  border-collapse:collapse;
-  table-layout:fixed;
-  background:#ffffff;
-}
-table.chart th,table.chart td{
-  border:1px solid #94a3b8;
-  text-align:center;
-  vertical-align:middle;
-  padding:0;
-  overflow:hidden;
-  white-space:nowrap;
-}
-table.chart th.z-issue{background:#e2e8f0;color:#0f172a;font-weight:800;}
-table.chart th.z-peach{background:#fde6c8;color:#7c2d12;font-weight:800;}
-table.chart th.z-blue{background:#d4e7ff;color:#1e3a8a;font-weight:800;}
-table.chart th.z-green{background:#d4f7df;color:#14532d;font-weight:800;}
-table.chart th.z-yellow{background:#fef0b8;color:#713f12;font-weight:800;}
-table.chart th.z-purple{background:#e7e0ff;color:#4c1d95;font-weight:800;}
-table.chart th.sub-head{font-weight:700;color:#334155;}
-table.chart td.col-issue{
-  background:#f8fafc;
-  color:#1e293b;
-  font-weight:700;
-}
-table.chart tr.band-a td.cell-peach{background:#fffaf3;}
-table.chart tr.band-b td.cell-peach{background:#fef3e4;}
-table.chart tr.band-a td.cell-blue{background:#f5f9ff;}
-table.chart tr.band-b td.cell-blue{background:#e8f1ff;}
-table.chart tr.band-a td.cell-green{background:#f3fcf6;}
-table.chart tr.band-b td.cell-green{background:#e5f9ec;}
-table.chart tr.band-a td.cell-yellow{background:#fffdf2;}
-table.chart tr.band-b td.cell-yellow{background:#fef8dc;}
-table.chart tr.band-a td.cell-purple{background:#f8f6ff;}
-table.chart tr.band-b td.cell-purple{background:#efeaff;}
-table.chart tr.band-a td.col-issue{background:#f8fafc;}
-table.chart tr.band-b td.col-issue{background:#eef2f6;}
-table.chart td.hit-b{color:#1d4ed8;font-weight:900;}
-table.chart td.hit-r{color:#dc2626;font-weight:900;}
-.foot{
-  -webkit-flex:0 0 auto;
-  flex:0 0 auto;
-  background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);
-  border-top:2px solid #94a3b8;
-  padding:6px 14px 8px;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-orient:vertical;
-  -webkit-flex-direction:column;
-  flex-direction:column;
-  gap:5px;
-}
-.foot-top{
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-align:center;
-  -webkit-align-items:center;
-  align-items:center;
-  -webkit-box-pack:justify;
-  -webkit-justify-content:space-between;
-  justify-content:space-between;
-  font-size:16px;
-  font-weight:800;
-  color:#1e293b;
-}
-.foot-prize{color:#1e293b;}
-.foot-prize em{font-style:normal;color:#dc2626;}
-.foot-pool{color:#1e293b;}
-.foot-pool em{font-style:normal;color:#dc2626;font-size:20px;font-weight:900;}
-.foot-latest{
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-align:center;
-  -webkit-align-items:center;
-  align-items:center;
-  -webkit-box-pack:center;
-  -webkit-justify-content:center;
-  justify-content:center;
-  gap:8px;
-  font-size:17px;
-  font-weight:800;
-  color:#0f172a;
-}
-.ball{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:30px;
-  height:30px;
-  line-height:30px;
-  text-align:center;
-  border-radius:50%;
-  color:#ffffff;
-  font-size:16px;
-  font-weight:900;
-  margin:0 3px;
-  box-shadow:0 1px 3px rgba(0,0,0,0.28);
-}
-.ball-b{background:linear-gradient(180deg,#2563eb 0%,#1d4ed8 100%);}
-.ball-r{background:linear-gradient(180deg,#ef4444 0%,#b91c1c 100%);}
-.empty-msg{
-  -webkit-flex:1;
-  flex:1;
-  display:-webkit-box;
-  display:-webkit-flex;
-  display:flex;
-  -webkit-box-align:center;
-  -webkit-align-items:center;
-  align-items:center;
-  -webkit-box-pack:center;
-  -webkit-justify-content:center;
-  justify-content:center;
-  font-size:22px;
-  font-weight:700;
-  color:#64748b;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:var(--fg);font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#stage{width:100vw;height:100vh;display:flex;flex-direction:column;background:#ffffff;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;background:#eef2f7;border-bottom:1.5px solid var(--grp);flex-wrap:nowrap;z-index:20;flex-shrink:0}
+#stage.hide-top .topbar{display:none}
+.btn-grp{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+button.btn{font:inherit;font-size:15px;font-weight:700;padding:5px 14px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
+button.btn.on{background:#dc0000;border-color:#dc0000;color:#ffffff}
+button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(245,158,11,.35) !important}
+
+.wrap{flex:1;min-height:0;padding:0;display:flex;justify-content:center;align-items:stretch}
+.card{width:100%;background:#ffffff;display:flex;flex-direction:column;min-height:0}
+.banner{background:linear-gradient(180deg,#e61919 0%,#c41212 100%);color:#ffffff;text-align:center;height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px;flex-shrink:0}
+.banner h1{margin:0;font-size:25px;font-weight:700;letter-spacing:4px;line-height:1.1}
+.tbl-scroll{flex:1;min-height:0;overflow:hidden;background:#ffffff}
+table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;background:#ffffff}
+th,td{border:1px solid var(--line);text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
+thead th{background:var(--hd);color:#0f172a;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1.5px solid var(--grp)}
+thead tr.sub-th th{background:#f8fafc;color:#1e293b;font-weight:700;z-index:5}
+
+/* 明亮高对比分区底色 */
+thead th.zh0{background:#fde6c8}thead tr.sub-th th.zs0{background:#fef3e2;color:#7c4d12}
+thead th.zh1{background:#d4e7ff}thead tr.sub-th th.zs1{background:#ebf4ff;color:#1e40af}
+thead th.zh2{background:#d4f7df}thead tr.sub-th th.zs2{background:#ebfcf0;color:#166534}
+thead th.zh3{background:#fef0b8}thead tr.sub-th th.zs3{background:#fff8dc;color:#854d0e}
+thead th.zh4{background:#e7e0ff}thead tr.sub-th th.zs4{background:#f3efff;color:#5b21b6}
+
+tbody td.side{background:#f8fafc}
+tbody tr:nth-child(even) td.side{background:#edf2f7}
+tbody td.z0{background:#fffaf2}tbody tr:nth-child(even) td.z0{background:#fff0d8}
+tbody td.z1{background:#f3f8ff}tbody tr:nth-child(even) td.z1{background:#e4efff}
+tbody td.z2{background:#f1fcf4}tbody tr:nth-child(even) td.z2{background:#e0f7e6}
+tbody td.z3{background:#fffdf0}tbody tr:nth-child(even) td.z3{background:#fcf3d2}
+tbody td.z4{background:#f8f5ff}tbody tr:nth-child(even) td.z4{background:#ede5ff}
+
+/* 每5期横线与分区竖线 */
+tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
+.zone-sep{border-left:1.5px solid var(--grp) !important}
+
+.col-is{font-weight:700;color:#0f172a}
+.num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;transform:scaleY(1.18);transform-origin:center center}
+.dlt-r,.t0{color:var(--red)}
+.dlt-b,.t1{color:var(--blue)}
+.t2{color:var(--green)}
+.t3{color:var(--orange)}
+.t4{color:var(--purple)}
+
+.prize-row{padding:4px 12px;background:#f8fafc;border-top:1.5px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.prize-row .prize-part{font-size:16px;color:#0f172a;font-weight:700;white-space:nowrap}
+.prize-row .prize-part b{color:#dc0000}
+.bottom-row{padding:5px 12px;background:#f8fafc;border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bottom-row.center{justify-content:center}
+.bottom-row .pool-part{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.bottom-row .pool-label{color:#0f172a;font-size:16px;font-weight:700}
+.bottom-row .pool-amount{color:#dc0000;font-size:20px;font-weight:700}
+.bottom-row .latest-part{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.bottom-row .lb-title{font-size:16px;color:#0f172a;font-weight:700}
+.bottom-row .lb-balls{display:flex;align-items:center;gap:5px}
+.ball{width:28px;height:28px;line-height:28px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
+.ball-blue{background:#0044dd}.ball-red{background:#dc0000}.ball-green{background:#15803d}.ball-orange{background:#b45309}.ball-purple{background:#6d28d9}
+.empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:16px;font-weight:700}
+
+/* 手机窄屏 */
+@media (max-width:768px){
+  .topbar{flex-wrap:wrap}
+  .tbl-scroll{overflow-x:auto;overflow-y:auto}
+  table.mobile-scroll{width:max-content;min-width:100%;table-layout:auto}
+  table.mobile-scroll th,table.mobile-scroll td{min-width:26px;padding:0 6px;height:34px}
+  table.mobile-scroll thead tr.sub-th th{height:26px;top:34px;font-size:13px}
+  table.mobile-scroll .col-is{width:76px}
+  table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;transform:none}
 }
 </style>
 </head>
 <body>
 <div id="stage">
   <div class="topbar" id="topbar">
-    <div class="nav-group">
-      <button class="btn active" data-g="dlt">大乐透</button>
-      <button class="btn" data-g="qxc">七星彩</button>
-      <button class="btn" data-g="pl3">排列三</button>
-      <button class="btn" data-g="pl5">排列五</button>
+    <div class="btn-grp" id="gameBtns">
+      <button class="btn" data-game="dlt">大乐透</button>
+      <button class="btn" data-game="qxc">七星彩</button>
+      <button class="btn" data-game="pl3">排列三</button>
+      <button class="btn" data-game="pl5">排列五</button>
     </div>
-    <div class="nav-group">
-      <button class="btn" id="ref">刷新</button>
-      <button class="btn" id="rot">旋转 0°</button>
+    <div class="btn-grp" id="ctrlBtns">
+      <button class="btn" id="rot">旋转</button>
       <button class="btn" id="fs">全屏</button>
     </div>
   </div>
-  <div id="card"><div class="empty-msg">正在加载开奖数据...</div></div>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="empty">正在加载开奖数据...</div>
+    </div>
+  </div>
 </div>
-
 <script>
+const CFG = {
+  dlt: {name:"大乐透", title:"超级大乐透", type:"dlt"},
+  pl3: {name:"排列3", title:"排列三", type:"pos", labels:["百位","十位","个位"], max:[9,9,9]},
+  pl5: {name:"排列5", title:"排列五", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
+  qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
+};
+const LIMIT = 40;
+const BLANK_ROWS = 3;
+let DATA = null;
+let CUR = localStorage.getItem("ticai_game") || "dlt";
+if (!CFG[CUR]) CUR = "dlt";
+
 (function(){
-  var DATA = null;
-  var CUR = "dlt";
-  var BLANK_ROWS = 3;
-  var ROT = -1;
-  try {
-    var sr = parseInt(localStorage.getItem("ticai_rot"), 10);
-    if (sr === 0 || sr === 90 || sr === 180 || sr === 270) ROT = sr;
-  } catch (e) {}
-  if (ROT === -1) {
-    var vw0 = window.innerWidth || document.documentElement.clientWidth || 720;
-    var vh0 = window.innerHeight || document.documentElement.clientHeight || 1280;
-    ROT = (vw0 > vh0) ? 90 : 0;
+  var g = null;
+  try { g = new URLSearchParams(location.search).get("game"); } catch(e) {}
+  if (!g && location.hash) g = location.hash.replace(/^#/, "");
+  if (g && CFG[g]) CUR = g;
+})();
+
+let ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10);
+if (![0, 90, 180, 270].includes(ROT)) ROT = 0;
+
+function getStageSize(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const swapped = (ROT === 90 || ROT === 270);
+  // 偶整数尺寸，防止旋转居中出现半像素模糊
+  const w = Math.floor((swapped ? vh : vw) / 2) * 2;
+  const h = Math.floor((swapped ? vw : vh) / 2) * 2;
+  return { w, h };
+}
+
+function applyRotate(){
+  const s = document.getElementById("stage");
+  const b = document.getElementById("rot");
+  const { w, h } = getStageSize();
+  s.style.width = w + "px";
+  s.style.height = h + "px";
+  if(ROT === 90 || ROT === 270){
+    s.style.position = "fixed";
+    s.style.top = "50%";
+    s.style.left = "50%";
+    s.style.transform = `translate3d(-50%, -50%, 0) rotate(${ROT}deg)`;
+  } else if(ROT === 180){
+    s.style.position = "fixed";
+    s.style.top = "0";
+    s.style.left = "0";
+    s.style.transform = "rotate(180deg)";
+  } else {
+    s.style.position = "static";
+    s.style.top = "";
+    s.style.left = "";
+    s.style.transform = "none";
+  }
+  b.textContent = ROT ? `旋转 ${ROT}°` : "旋转";
+  b.classList.toggle("on", ROT !== 0);
+}
+
+function renderTabs(){
+  document.querySelectorAll("#gameBtns [data-game]").forEach(b => {
+    b.classList.toggle("on", b.dataset.game === CUR);
+  });
+}
+
+function setGame(k){
+  if(!CFG[k]) return;
+  CUR = k;
+  try { localStorage.setItem("ticai_game", CUR); } catch(e) {}
+  renderTabs();
+  render();
+}
+
+function latestHtml(){
+  const all = DATA.games[CUR];
+  if(!all || !all.length) return "";
+  const latest = all[all.length - 1];
+  let balls = "";
+  if(CFG[CUR].type === "dlt"){
+    balls = latest.n.map((x, i) => `<span class="ball ${i < 5 ? "ball-blue" : "ball-red"}">${String(x).padStart(2,"0")}</span>`).join("");
+  } else {
+    const cols = ["ball-red","ball-blue","ball-green","ball-orange","ball-purple"];
+    balls = latest.n.map((x, gi) => {
+      const cls = CFG[CUR].type === "qxc" ? (gi % 2 === 0 ? "ball-red" : "ball-blue") : cols[gi % 5];
+      return `<span class="ball ${cls}">${x}</span>`;
+    }).join("");
+  }
+  return `<span class="latest-part"><span class="lb-title">最新开奖号码</span><span class="lb-balls">${balls}</span></span>`;
+}
+
+function poolHtml(){
+  if(CUR !== "dlt" && CUR !== "qxc") return "";
+  const p = DATA.pools && DATA.pools[CUR];
+  if(!p || !p.amount) return `<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>`;
+  const amt = String(p.amount).split("（")[0].split("(")[0];
+  return `<span class="pool-part"><span class="pool-label">奖池公告</span><b class="pool-amount">${amt}</b></span>`;
+}
+
+function prizeHtml(){
+  if(CUR !== "dlt") return "";
+  const all = DATA.games[CUR];
+  if(!all || !all.length) return "";
+  const latest = all[all.length - 1];
+  const pz = DATA.prizes && DATA.prizes.dlt;
+  if(!pz || String(pz.issue) !== String(latest.i)) return "";
+  if(pz.first == null || pz.first_add == null) return "";
+  return `<span class="prize-part">第${latest.i}期开奖：一等奖 <b>${pz.first}注</b>，追加 <b>${pz.first_add}注</b></span>`;
+}
+
+function bottomHtml(){
+  const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
+  if(!pool && !prize && !latest) return "";
+  const prizeRow = prize ? `<div class="prize-row">${prize}</div>` : "";
+  const centerCls = pool ? "" : " center";
+  return `${prizeRow}<div class="bottom-row${centerCls}">${pool}${latest}</div>`;
+}
+
+function fitTVLayout(){
+  const card = document.getElementById("card");
+  const scroll = card.querySelector(".tbl-scroll");
+  const tbl = card.querySelector("table");
+  if(!scroll || !tbl) return;
+
+  const { w: stageW, h: stageH } = getStageSize();
+  const isPhone = (Math.min(window.innerWidth, window.innerHeight) <= 768 && ROT === 0);
+  if(isPhone){
+    tbl.classList.add("mobile-scroll");
+    return;
+  }
+  tbl.classList.remove("mobile-scroll");
+
+  const isDlt = (CUR === "dlt");
+  const isQxc = (CUR === "qxc");
+  const numCols = isDlt ? 47 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0);
+
+  let isRatio = 0.050;
+  if(isQxc) isRatio = 0.046;
+  else if(CUR === "pl3") isRatio = 0.080;
+  else if(CUR === "pl5") isRatio = 0.058;
+
+  const tblW = scroll.clientWidth || stageW;
+  const issueW = Math.max(46, Math.round(tblW * isRatio));
+  const cellW = (tblW - issueW) / numCols;
+
+  const colIs = tbl.querySelector("col.c-is");
+  if(colIs) colIs.style.width = issueW + "px";
+  tbl.querySelectorAll("col.c-num").forEach(c => { c.style.width = cellW.toFixed(2) + "px"; });
+
+  const bannerEl = card.querySelector(".banner");
+  if(bannerEl){
+    const bh = Math.max(42, Math.min(62, Math.round(stageH * 0.032)));
+    bannerEl.style.height = bh + "px";
+    const h1 = bannerEl.querySelector("h1");
+    if(h1) h1.style.fontSize = Math.round(Math.max(20, Math.min(30, bh * 0.52))) + "px";
   }
 
-  var IDLE_MS = 60000;
-  var idleTimer = null;
-  var focusIdx = 0;
+  const wrapH = scroll.clientHeight;
+  const head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.025)));
+  const head2H = Math.max(22, Math.min(34, Math.round(wrapH * 0.023)));
 
-  var GAMES = {
-    dlt: {
-      name: "超级大乐透",
-      limit: 40,
-      zones: [
-        { title: "前区号码分布", cls: "peach", subCls: "blue", count: 35, start: 1 },
-        { title: "后区号码分布", cls: "blue",  subCls: "blue", count: 12, start: 1 }
-      ]
-    },
-    qxc: {
-      name: "7 星彩",
-      limit: 30,
-      zones: [
-        { title: "一位", cls: "peach", subCls: "peach", count: 10, start: 0 },
-        { title: "二位", cls: "blue",  subCls: "blue",  count: 10, start: 0 },
-        { title: "三位", cls: "peach", subCls: "peach", count: 10, start: 0 },
-        { title: "四位", cls: "blue",  subCls: "blue",  count: 10, start: 0 },
-        { title: "五位", cls: "peach", subCls: "peach", count: 10, start: 0 },
-        { title: "六位", cls: "blue",  subCls: "blue",  count: 10, start: 0 },
-        { title: "七位", cls: "peach", subCls: "peach", count: 15, start: 0 }
-      ]
-    },
-    pl3: {
-      name: "排列三",
-      limit: 40,
-      zones: [
-        { title: "百位", cls: "peach", subCls: "peach", count: 10, start: 0 },
-        { title: "十位", cls: "blue",  subCls: "blue",  count: 10, start: 0 },
-        { title: "个位", cls: "green", subCls: "green", count: 10, start: 0 }
-      ]
-    },
-    pl5: {
-      name: "排列五",
-      limit: 40,
-      zones: [
-        { title: "万位", cls: "peach",  subCls: "peach",  count: 10, start: 0 },
-        { title: "千位", cls: "blue",   subCls: "blue",   count: 10, start: 0 },
-        { title: "百位", cls: "green",  subCls: "green",  count: 10, start: 0 },
-        { title: "十位", cls: "yellow", subCls: "yellow", count: 10, start: 0 },
-        { title: "个位", cls: "purple", subCls: "purple", count: 10, start: 0 }
-      ]
-    }
-  };
+  const tr1Th = tbl.querySelectorAll("thead tr:first-child th");
+  const tr2Th = tbl.querySelectorAll("thead tr.sub-th th");
+  tr1Th.forEach(th => { th.style.height = head1H + "px"; });
+  tr2Th.forEach(th => {
+    th.style.height = head2H + "px";
+    th.style.top = head1H + "px";
+  });
 
-  function pad2(v){
-    return v < 10 ? ("0" + v) : ("" + v);
+  const bodyRows = tbl.querySelectorAll("tbody tr");
+  const totalRows = bodyRows.length || 1;
+  const availH = Math.max(180, wrapH - head1H - head2H - 1);
+
+  // 整数行高 + 把余数像素平摊到各行，彻底消灭底边空白条
+  const baseRowH = Math.max(16, Math.floor(availH / totalRows));
+  const remPx = Math.max(0, availH - baseRowH * totalRows);
+
+  // 全部使用整数像素字号，提高电视屏幕锐利度
+  const font1 = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.88 : 0.90), baseRowH * 0.66, 32)));
+  const font2 = Math.round(Math.max(11, Math.min(cellW * (isQxc ? 0.78 : 0.82), baseRowH * 0.62, 28)));
+  const subFont1 = Math.round(Math.max(10, Math.min(cellW * 0.80, head2H * 0.64, 19)));
+  const subFont2 = Math.round(Math.max(9, Math.min(cellW * 0.72, head2H * 0.60, 17)));
+  const mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
+  const sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
+
+  tr1Th.forEach(th => { th.style.fontSize = mainFont + "px"; });
+  tr2Th.forEach(th => {
+    const is2 = th.textContent.length >= 2;
+    th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
+    if(is2 && cellW < 22) th.style.letterSpacing = "-0.5px";
+  });
+
+  bodyRows.forEach((tr, idx) => {
+    const rh = baseRowH + (idx < remPx ? 1 : 0);
+    tr.style.height = rh + "px";
+    const isTd = tr.querySelector(".col-is");
+    if(isTd) isTd.style.fontSize = sideFont + "px";
+    tr.querySelectorAll(".num, .dlt-r, .dlt-b").forEach(sp => {
+      const is2 = sp.textContent.length >= 2;
+      sp.style.fontSize = (is2 ? font2 : font1) + "px";
+      if(is2 && cellW < 22) sp.style.letterSpacing = "-0.5px";
+    });
+  });
+
+  scroll.scrollTop = 0;
+}
+
+function render(){
+  const card = document.getElementById("card");
+  card.className = "card game-" + CUR;
+  if(!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length){
+    card.innerHTML = `<div class="empty">暂无 ${CFG[CUR].name} 数据</div>`;
+    return;
   }
+  const list = DATA.games[CUR].slice(-LIMIT);
 
-  function getStageSize(){
-    var vw = window.innerWidth || document.documentElement.clientWidth || 720;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 1280;
-    if (ROT === 90 || ROT === 270) {
-      return { w: vh, h: vw };
-    }
-    return { w: vw, h: vh };
-  }
-
-  function applyRotate(){
-    var stage = document.getElementById("stage");
-    var vw = window.innerWidth || document.documentElement.clientWidth || 720;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 1280;
-    var rotBtn = document.getElementById("rot");
-    if (rotBtn) rotBtn.innerHTML = "旋转 " + ROT + "°";
-
-    var tf = "none";
-    if (ROT === 0) {
-      stage.style.width = vw + "px";
-      stage.style.height = vh + "px";
-    } else if (ROT === 90) {
-      stage.style.width = vh + "px";
-      stage.style.height = vw + "px";
-      tf = "translate(" + vw + "px, 0) rotate(90deg)";
-    } else if (ROT === 180) {
-      stage.style.width = vw + "px";
-      stage.style.height = vh + "px";
-      tf = "translate(" + vw + "px, " + vh + "px) rotate(180deg)";
-    } else if (ROT === 270) {
-      stage.style.width = vh + "px";
-      stage.style.height = vw + "px";
-      tf = "translate(0, " + vh + "px) rotate(270deg)";
-    }
-    stage.style.webkitTransform = tf;
-    stage.style.transform = tf;
-  }
-
-  function calcMetrics(g, totalDataRows){
-    var sz = getStageSize();
-    var hideTop = document.body.className.indexOf("hide-top") >= 0;
-    var topEl = document.getElementById("topbar");
-    var topH = hideTop ? 0 : (topEl ? topEl.offsetHeight || 44 : 44);
-    var hdrH = 66;
-    var footH = 78;
-    var tblW = sz.w - 2;
-    var tblH = Math.max(240, sz.h - topH - hdrH - footH - 2);
-
-    var numCols = 0;
-    var i;
-    for (i = 0; i < g.zones.length; i++) numCols += g.zones[i].count;
-
-    var issueRatio = 0.075;
-    if (CUR === "qxc") issueRatio = 0.056;
-    else if (CUR === "pl3") issueRatio = 0.11;
-    else if (CUR === "pl5") issueRatio = 0.08;
-
-    var issueMin = (CUR === "qxc") ? 38 : 48;
-    var issueW = Math.max(issueMin, Math.round(tblW * issueRatio));
-    var remW = tblW - issueW;
-    var baseColW = Math.floor(remW / numCols);
-    var extraW = remW % numCols;
-    var colWs = [];
-    for (i = 0; i < numCols; i++) {
-      colWs.push(baseColW + (i < extraW ? 1 : 0));
-    }
-
-    var h1H = Math.max(22, Math.round(tblH * 0.025));
-    var h2H = Math.max(18, Math.round(tblH * 0.020));
-    var remH = tblH - h1H - h2H;
-    var baseRowH = Math.floor(remH / totalDataRows);
-    var extraH = remH % totalDataRows;
-    var rowHs = [];
-    for (i = 0; i < totalDataRows; i++) {
-      rowHs.push(baseRowH + (i < extraH ? 1 : 0));
-    }
-
-    var numFont, subFont, issueFont, qxcNum2, qxcSub2;
-    if (CUR === "qxc") {
-      numFont = Math.max(10, Math.min(Math.floor(baseRowH * 0.56), Math.floor(baseColW * 1.25)));
-      subFont = Math.max(8, Math.min(Math.floor(h2H * 0.62), Math.floor(baseColW * 1.05)));
-      issueFont = Math.max(10, Math.min(Math.floor(baseRowH * 0.48), Math.floor(issueW * 0.27)));
-      qxcNum2 = Math.max(7, Math.floor(baseColW * 0.78));
-      qxcSub2 = Math.max(7, Math.floor(baseColW * 0.74));
-    } else {
-      numFont = Math.max(12, Math.min(Math.floor(baseRowH * 0.64), Math.floor(baseColW * 0.96)));
-      subFont = Math.max(10, Math.min(Math.floor(h2H * 0.65), Math.floor(baseColW * 0.85)));
-      issueFont = Math.max(11, Math.min(Math.floor(baseRowH * 0.54), Math.floor(issueW * 0.25)));
-      qxcNum2 = numFont;
-      qxcSub2 = subFont;
-    }
-
-    return {
-      tblW: tblW,
-      tblH: tblH,
-      issueW: issueW,
-      colWs: colWs,
-      h1H: h1H,
-      h2H: h2H,
-      rowHs: rowHs,
-      numFont: numFont,
-      subFont: subFont,
-      issueFont: issueFont,
-      qxcNum2: qxcNum2,
-      qxcSub2: qxcSub2
-    };
-  }
-
-  function render(){
-    var card = document.getElementById("card");
-    if (!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length) {
-      card.innerHTML = '<div class="empty-msg">暂无该玩法数据</div>';
-      return;
-    }
-
-    var g = GAMES[CUR];
-    var all = DATA.games[CUR];
-    var limit = g.limit || 40;
-    var rows = all.length > limit ? all.slice(all.length - limit) : all.slice();
-    var totalDataRows = rows.length + BLANK_ROWS;
-    var m = calcMetrics(g, totalDataRows);
-
-    var firstIssue = rows[0].i;
-    var lastIssue = rows[rows.length - 1].i;
-    var lastDraw = rows[rows.length - 1];
-
-    var h = '';
-    h += '<div class="hdr">';
-    h += '<div class="hdr-title">' + g.name + '</div>';
-    h += '<div class="hdr-sub">中国体育彩票 · 第 ' + firstIssue + ' — ' + lastIssue + ' 期开奖号码走势图</div>';
-    h += '</div>';
-
-    h += '<div class="tbl-wrap">';
-    h += '<table class="chart" style="width:' + m.tblW + 'px;height:' + m.tblH + 'px;">';
-
-    h += '<colgroup><col style="width:' + m.issueW + 'px;">';
-    var ci;
-    for (ci = 0; ci < m.colWs.length; ci++) {
-      h += '<col style="width:' + m.colWs[ci] + 'px;">';
-    }
-    h += '</colgroup>';
-
-    h += '<thead>';
-    h += '<tr style="height:' + m.h1H + 'px;">';
-    h += '<th rowspan="2" class="z-issue" style="width:' + m.issueW + 'px;font-size:' + Math.max(11, m.issueFont) + 'px;">期号</th>';
-    var zi;
-    for (zi = 0; zi < g.zones.length; zi++) {
-      var z = g.zones[zi];
-      h += '<th colspan="' + z.count + '" class="z-' + z.cls + '" style="height:' + m.h1H + 'px;font-size:' + Math.max(12, Math.floor(m.h1H * 0.56)) + 'px;">' + z.title + '</th>';
-    }
-    h += '</tr>';
-
-    h += '<tr style="height:' + m.h2H + 'px;">';
-    for (zi = 0; zi < g.zones.length; zi++) {
-      var zn = g.zones[zi];
-      var vi;
-      for (vi = 0; vi < zn.count; vi++) {
-        var val = zn.start + vi;
-        var fs = (CUR === "qxc" && val >= 10) ? m.qxcSub2 : m.subFont;
-        var ls = (CUR === "qxc" && val >= 10) ? "letter-spacing:-0.5px;" : "";
-        h += '<th class="z-' + zn.subCls + ' sub-head" style="height:' + m.h2H + 'px;font-size:' + fs + 'px;' + ls + '">' + val + '</th>';
+  if(CFG[CUR].type === "dlt"){
+    let h = `<div class="banner"><h1>${CFG[CUR].title}</h1></div>
+      <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
+    for(let i=0;i<47;i++) h += `<col class="c-num">`;
+    h += `</colgroup><thead><tr>
+        <th rowspan="2" class="col-is">期号</th>
+        <th colspan="35" class="zone-sep zh0 t0">前区号码分布</th>
+        <th colspan="12" class="zone-sep zh1 t1">后区号码分布</th>
+      </tr><tr class="sub-th">`;
+    for(let i=1;i<=35;i++) h += `<th class="zs0 ${i===1?'zone-sep':''}">${i}</th>`;
+    for(let i=1;i<=12;i++) h += `<th class="zs1 ${i===1?'zone-sep':''}">${i}</th>`;
+    h += `</tr></thead><tbody>`;
+    list.forEach((r, idx) => {
+      const front = new Set(r.n.slice(0,5)), back = new Set(r.n.slice(5,7));
+      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      const c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>`;
+      for(let i=1;i<=35;i++){
+        h += `<td class="z0 ${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
-    }
-    h += '</tr>';
-    h += '</thead><tbody>';
-
-    var ri;
-    for (ri = 0; ri < totalDataRows; ri++) {
-      var rH = m.rowHs[ri];
-      var bandCls = (Math.floor(ri / 5) % 2 === 0) ? "band-a" : "band-b";
-      h += '<tr class="' + bandCls + '" style="height:' + rH + 'px;">';
-
-      if (ri < rows.length) {
-        var item = rows[ri];
-        var hitCls = (ri % 2 === 0) ? "hit-b" : "hit-r";
-        h += '<td class="col-issue" style="height:' + rH + 'px;font-size:' + m.issueFont + 'px;">' + item.i + '</td>';
-
-        if (CUR === "dlt") {
-          var frontMap = {};
-          var backMap = {};
-          var k;
-          for (k = 0; k < 5; k++) frontMap[item.n[k]] = true;
-          for (k = 5; k < 7; k++) backMap[item.n[k]] = true;
-
-          for (k = 1; k <= 35; k++) {
-            if (frontMap[k]) {
-              h += '<td class="cell-blue ' + hitCls + '" style="height:' + rH + 'px;font-size:' + m.numFont + 'px;">' + k + '</td>';
-            } else {
-              h += '<td class="cell-blue" style="height:' + rH + 'px;"></td>';
-            }
-          }
-          for (k = 1; k <= 12; k++) {
-            if (backMap[k]) {
-              h += '<td class="cell-blue ' + hitCls + '" style="height:' + rH + 'px;font-size:' + m.numFont + 'px;">' + k + '</td>';
-            } else {
-              h += '<td class="cell-blue" style="height:' + rH + 'px;"></td>';
-            }
-          }
-        } else {
-          for (zi = 0; zi < g.zones.length; zi++) {
-            var zc = g.zones[zi];
-            var target = item.n[zi];
-            var cIdx;
-            for (cIdx = 0; cIdx < zc.count; cIdx++) {
-              var numVal = zc.start + cIdx;
-              if (numVal === target) {
-                var nfs = (CUR === "qxc" && numVal >= 10) ? m.qxcNum2 : m.numFont;
-                var nls = (CUR === "qxc" && numVal >= 10) ? "letter-spacing:-0.5px;" : "";
-                h += '<td class="cell-' + zc.cls + ' ' + hitCls + '" style="height:' + rH + 'px;font-size:' + nfs + 'px;' + nls + '">' + numVal + '</td>';
-              } else {
-                h += '<td class="cell-' + zc.cls + '" style="height:' + rH + 'px;"></td>';
-              }
-            }
-          }
-        }
-      } else {
-        h += '<td class="col-issue" style="height:' + rH + 'px;"></td>';
-        for (zi = 0; zi < g.zones.length; zi++) {
-          var zb = g.zones[zi];
-          var bIdx;
-          for (bIdx = 0; bIdx < zb.count; bIdx++) {
-            h += '<td class="cell-' + zb.cls + '" style="height:' + rH + 'px;"></td>';
-          }
-        }
+      for(let i=1;i<=12;i++){
+        h += `<td class="z1 ${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
       }
-
-      h += '</tr>';
+      h += `</tr>`;
+    });
+    for(let b=0;b<BLANK_ROWS;b++){
+      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += `<tr class="${g5}"><td class="col-is side"></td>`;
+      for(let i=1;i<=35;i++) h += `<td class="z0 ${i===1?'zone-sep':''}"></td>`;
+      for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
+      h += `</tr>`;
     }
-
-    h += '</tbody></table></div>';
-
-    var prizeHtml = '';
-    if (DATA.prizes && DATA.prizes[CUR] && String(DATA.prizes[CUR].issue) === String(lastIssue)) {
-      var p = DATA.prizes[CUR];
-      prizeHtml = '<span class="foot-prize">第' + p.issue + '期开奖：一等奖 <em>' + p.first + '</em>注，追加 <em>' + (p.first_add || 0) + '</em>注</span>';
+    h += `</tbody></table></div>${bottomHtml()}`;
+    card.innerHTML = h;
+  } else {
+    const cfg = CFG[CUR];
+    const isQxc = (cfg.type === "qxc");
+    const totalNumCols = cfg.max.reduce((s, m) => s + m + 1, 0);
+    let h = `<div class="banner"><h1>${cfg.title}</h1></div>
+      <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
+    for(let i=0;i<totalNumCols;i++) h += `<col class="c-num">`;
+    h += `</colgroup><thead><tr>
+        <th rowspan="2" class="col-is">期号</th>`;
+    cfg.labels.forEach((lb, gi) => {
+      const zi = isQxc ? (gi % 2) : (gi % 5);
+      const cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
+      h += `<th colspan="${cfg.max[gi]+1}" class="zone-sep zh${zi} ${cls}">${lb}</th>`;
+    });
+    h += `</tr><tr class="sub-th">`;
+    cfg.max.forEach((mx, gi) => {
+      const zi = isQxc ? (gi % 2) : (gi % 5);
+      for(let v=0;v<=mx;v++){
+        h += `<th class="zs${zi} ${v===0?'zone-sep':''}">${v}</th>`;
+      }
+    });
+    h += `</tr></thead><tbody>`;
+    list.forEach((r, idx) => {
+      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>`;
+      r.n.forEach((num, gi) => {
+        const zi = isQxc ? (gi % 2) : (gi % 5);
+        const nc = isQxc ? qxcNum : ("t" + (gi % 5));
+        for(let v=0;v<=cfg.max[gi];v++){
+          const bd = `z${zi}` + (v===0?" zone-sep":"");
+          h += `<td class="${bd}">${v===num?`<span class="num ${nc}">${v}</span>`:""}</td>`;
+        }
+      });
+      h += `</tr>`;
+    });
+    for(let b=0;b<BLANK_ROWS;b++){
+      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += `<tr class="${g5}"><td class="col-is side"></td>`;
+      cfg.max.forEach((mx, gi) => {
+        const zi = isQxc ? (gi % 2) : (gi % 5);
+        for(let v=0;v<=mx;v++){
+          h += `<td class="z${zi} ${v===0?'zone-sep':''}"></td>`;
+        }
+      });
+      h += `</tr>`;
     }
-
-    var poolHtml = '';
-    if (DATA.pools && DATA.pools[CUR] && DATA.pools[CUR].amount) {
-      poolHtml = '<span class="foot-pool">奖池公告 <em>' + DATA.pools[CUR].amount + '</em></span>';
-    }
-
-    var latestHtml = '<div class="foot-latest"><span>最新开奖号码</span>';
-    var bi;
-    if (CUR === "dlt") {
-      for (bi = 0; bi < 5; bi++) latestHtml += '<span class="ball ball-b">' + pad2(lastDraw.n[bi]) + '</span>';
-      for (bi = 5; bi < 7; bi++) latestHtml += '<span class="ball ball-r">' + pad2(lastDraw.n[bi]) + '</span>';
-    } else if (CUR === "qxc") {
-      for (bi = 0; bi < 6; bi++) latestHtml += '<span class="ball ball-r">' + lastDraw.n[bi] + '</span>';
-      latestHtml += '<span class="ball ball-b">' + lastDraw.n[6] + '</span>';
-    } else {
-      for (bi = 0; bi < lastDraw.n.length; bi++) latestHtml += '<span class="ball ball-r">' + lastDraw.n[bi] + '</span>';
-    }
-    latestHtml += '</div>';
-
-    h += '<div class="foot">';
-    if (prizeHtml || poolHtml) {
-      h += '<div class="foot-top">' + (prizeHtml || '<span></span>') + (poolHtml || '<span></span>') + '</div>';
-    }
-    h += latestHtml;
-    h += '</div>';
-
+    h += `</tbody></table></div>${bottomHtml()}`;
     card.innerHTML = h;
   }
 
-  function loadData(isManual){
-    var refBtn = document.getElementById("ref");
-    if (isManual && refBtn) refBtn.innerHTML = "刷新中";
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", "data.json?t=" + new Date().getTime(), true);
-    xhr.onreadystatechange = function(){
-      if (xhr.readyState === 4) {
-        if (refBtn) refBtn.innerHTML = "刷新";
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            DATA = JSON.parse(xhr.responseText);
-            render();
-          } catch (e) {
-            document.getElementById("card").innerHTML = '<div class="empty-msg">数据解析失败，请点击刷新</div>';
-          }
-        } else if (!DATA) {
-          document.getElementById("card").innerHTML = '<div class="empty-msg">数据加载失败，请点击刷新</div>';
-        }
-      }
-    };
-    xhr.send();
-  }
+  requestAnimationFrame(fitTVLayout);
+}
 
-  function setFullscreen(on){
-    if (on) {
-      if (document.body.className.indexOf("hide-top") < 0) {
-        document.body.className = (document.body.className ? document.body.className + " " : "") + "hide-top";
-      }
-    } else {
-      document.body.className = document.body.className.replace(/\bhide-top\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-    }
-    render();
-  }
-
-  function resetIdle(){
-    if (idleTimer) clearTimeout(idleTimer);
-    idleTimer = setTimeout(function(){
-      if (document.body.className.indexOf("hide-top") < 0) {
-        setFullscreen(true);
-      }
-    }, IDLE_MS);
-  }
-
-  function getButtons(){
-    var list = [];
-    var btns = document.getElementById("topbar").getElementsByTagName("button");
-    var i;
-    for (i = 0; i < btns.length; i++) list.push(btns[i]);
-    return list;
-  }
-
-  function updateFocus(idx){
-    var btns = getButtons();
-    if (!btns.length) return;
-    if (idx < 0) idx = btns.length - 1;
-    if (idx >= btns.length) idx = 0;
-    focusIdx = idx;
-    var i;
-    for (i = 0; i < btns.length; i++) {
-      btns[i].className = btns[i].className.replace(/\bfocused\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-    }
-    btns[focusIdx].className += " focused";
-    try { btns[focusIdx].focus(); } catch (e) {}
-  }
-
-  function switchGame(g){
-    if (!GAMES[g]) return;
-    CUR = g;
-    var btns = document.getElementById("topbar").getElementsByTagName("button");
-    var i;
-    for (i = 0; i < btns.length; i++) {
-      var bg = btns[i].getAttribute("data-g");
-      if (bg) {
-        btns[i].className = (bg === CUR) ? "btn active" : "btn";
-      }
-    }
-    render();
-  }
-
-  var topbar = document.getElementById("topbar");
-  topbar.addEventListener("click", function(e){
-    var target = e.target || e.srcElement;
-    if (!target || target.tagName !== "BUTTON") return;
-    resetIdle();
-    var g = target.getAttribute("data-g");
-    if (g) {
-      switchGame(g);
-      return;
-    }
-    if (target.id === "ref") {
-      loadData(true);
-    } else if (target.id === "rot") {
-      ROT = (ROT + 90) % 360;
-      try { localStorage.setItem("ticai_rot", String(ROT)); } catch (err) {}
-      applyRotate();
-      render();
-    } else if (target.id === "fs") {
-      setFullscreen(document.body.className.indexOf("hide-top") < 0);
-    }
-  });
-
-  document.addEventListener("click", function(e){
-    var target = e.target || e.srcElement;
-    if (document.body.className.indexOf("hide-top") >= 0) {
-      var inTop = false;
-      var el = target;
-      while (el) {
-        if (el.id === "topbar") { inTop = true; break; }
-        el = el.parentNode;
-      }
-      if (!inTop) setFullscreen(false);
-    }
-    resetIdle();
-  });
-
-  document.addEventListener("touchstart", function(){
-    if (document.body.className.indexOf("hide-top") >= 0) {
-      setFullscreen(false);
-    }
-    resetIdle();
-  });
-
-  document.addEventListener("keydown", function(e){
-    var kc = e.keyCode || e.which;
-    var isHidden = document.body.className.indexOf("hide-top") >= 0;
-
-    if (isHidden) {
-      setFullscreen(false);
-      resetIdle();
-      e.preventDefault();
-      return;
-    }
-
-    resetIdle();
-    if (kc === 37) {
-      updateFocus(focusIdx - 1);
-      e.preventDefault();
-    } else if (kc === 39) {
-      updateFocus(focusIdx + 1);
-      e.preventDefault();
-    } else if (kc === 13 || kc === 23 || kc === 66) {
-      var btns = getButtons();
-      if (btns[focusIdx]) btns[focusIdx].click();
-      e.preventDefault();
-    } else if (kc === 4 || kc === 27 || kc === 8) {
-      setFullscreen(true);
-      e.preventDefault();
-    }
-  });
-
-  window.addEventListener("resize", function(){
-    applyRotate();
-    render();
-  });
-
+document.getElementById("gameBtns").addEventListener("click", e => {
+  const b = e.target.closest("[data-game]");
+  if(b) setGame(b.dataset.game);
+});
+document.getElementById("rot").onclick = () => {
+  ROT = (ROT + 90) % 360;
+  try { localStorage.setItem("ticai_rot", String(ROT)); } catch(e) {}
   applyRotate();
-  loadData(false);
-  setInterval(function(){ loadData(false); }, 300000);
-  resetIdle();
-})();
+  setTimeout(fitTVLayout, 30);
+};
+
+function showTop(){
+  document.getElementById("stage").classList.remove("hide-top");
+  setTimeout(fitTVLayout, 30);
+}
+function hideTop(){
+  document.getElementById("stage").classList.add("hide-top");
+  setTimeout(fitTVLayout, 30);
+}
+document.getElementById("fs").onclick = () => {
+  const st = document.getElementById("stage");
+  if(!st.classList.contains("hide-top")){
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    hideTop();
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+    showTop();
+  }
+};
+
+// 电视遥控器导航
+const NAV_ELS = Array.from(document.querySelectorAll("#topbar button.btn"));
+let navIdx = 0;
+function setNavFocus(i){
+  navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
+  NAV_ELS.forEach((el, j) => el.classList.toggle("remote-focus", j === navIdx));
+  NAV_ELS[navIdx].focus({preventScroll:true});
+}
+NAV_ELS.forEach((el, i) => {
+  el.addEventListener("focusin", () => {
+    navIdx = i;
+    NAV_ELS.forEach((e, j) => e.classList.toggle("remote-focus", j === i));
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  const k = e.key || "";
+  const code = e.keyCode || e.which || 0;
+  const isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
+  const isSpace = (k === " " || k === "Spacebar" || code === 32);
+  const isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
+  const isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
+  const isRight = (k === "ArrowRight" || code === 39 || code === 22);
+  const isUp = (k === "ArrowUp" || code === 38 || code === 19);
+  const isDown = (k === "ArrowDown" || code === 40 || code === 20);
+  if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
+
+  const st = document.getElementById("stage");
+  if(st.classList.contains("hide-top")){
+    showTop();
+    setNavFocus(navIdx);
+    e.preventDefault();
+    return;
+  }
+
+  if(isBack){
+    document.exitFullscreen?.().catch(() => {});
+    return;
+  }
+  if(isLeft || isUp){ setNavFocus(navIdx - 1); e.preventDefault(); }
+  else if(isRight || isDown){ setNavFocus(navIdx + 1); e.preventDefault(); }
+  else if(isEnter || isSpace){
+    NAV_ELS[navIdx].click();
+    e.preventDefault();
+  }
+});
+
+let rTimer = null;
+window.addEventListener("resize", () => {
+  applyRotate();
+  clearTimeout(rTimer);
+  rTimer = setTimeout(fitTVLayout, 80);
+});
+
+async function load(){
+  try {
+    const res = await fetch("./data.json?t=" + Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    renderTabs();
+    render();
+  } catch(e) {
+    if(!DATA){
+      document.getElementById("card").innerHTML = `<div class="empty">加载数据失败，请刷新重试</div>`;
+    }
+  }
+}
+
+applyRotate();
+renderTabs();
+load();
+setInterval(load, 10 * 60 * 1000);
 </script>
 </body>
 </html>
