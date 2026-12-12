@@ -2,99 +2,498 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>体彩海报轮播</title>
+<title>体彩海报机</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
-html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#ffffff;font-family:sans-serif}
-#stage{width:100vw;height:100vh;position:relative;display:flex;align-items:center;justify-content:center}
-img.poster{max-width:100%;max-height:100%;object-fit:contain;transition:opacity 0.4s ease}
-.hint{
-  position:absolute;bottom:24px;left:24px;background:rgba(0,0,0,0.6);
-  padding:6px 14px;border-radius:20px;font-size:14px;pointer-events:none;z-index:10;
-  display:flex;align-items:center;gap:8px
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  height:100%;
+  overflow:hidden;
+  background:#000000;
+  color:#ffffff;
+  font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
 }
-.paused{color:#f59e0b}
-.error{padding:40px;text-align:center;font-size:18px;color:#94a3b8}
+#stage{
+  width:100vw;
+  height:100vh;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  background:#000000;
+  overflow:hidden;
+}
+.topbar{
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+  gap:6px;
+  padding:5px 10px;
+  background:#eef2f7;
+  border-bottom:1.5px solid #8b9bb0;
+  flex-wrap:nowrap;
+  z-index:20;
+  flex-shrink:0;
+}
+#stage.hide-top .topbar{display:none}
+.btn-grp{
+  display:-webkit-flex;
+  display:flex;
+  gap:6px;
+  -webkit-align-items:center;
+  align-items:center;
+  flex-wrap:nowrap;
+}
+button.btn{
+  font:inherit;
+  font-size:14px;
+  font-weight:700;
+  padding:5px 11px;
+  border-radius:6px;
+  border:1.5px solid #cbd5e1;
+  background:#ffffff;
+  color:#1e293b;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  outline:none;
+}
+button.btn.on{
+  background:#dc0000;
+  border-color:#dc0000;
+  color:#ffffff;
+}
+button.btn.remote-focus,button.btn:focus{
+  outline:4px solid #f59e0b !important;
+  outline-offset:2px;
+  box-shadow:0 0 0 6px rgba(245,158,11,.35) !important;
+}
+.counter{
+  font-size:14px;
+  font-weight:700;
+  color:#334155;
+  white-space:nowrap;
+  padding:0 4px;
+}
+
+.viewer{
+  -webkit-flex:1;
+  flex:1;
+  min-height:0;
+  width:100%;
+  position:relative;
+  overflow:hidden;
+  background:#000000;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+}
+#posterImg{
+  display:none;
+  max-width:none;
+  max-height:none;
+  border:0;
+}
+.msg{
+  padding:30px 24px;
+  text-align:center;
+  color:#e2e8f0;
+  font-size:20px;
+  font-weight:700;
+  line-height:1.7;
+}
 </style>
 </head>
 <body>
 <div id="stage">
-  <div class="error">正在加载海报...</div>
+  <div class="topbar" id="topbar">
+    <div class="btn-grp">
+      <button class="btn" id="prevBtn">上一张</button>
+      <button class="btn" id="nextBtn">下一张</button>
+      <button class="btn" id="pauseBtn">暂停</button>
+      <button class="btn" id="fitBtn">完整</button>
+      <span class="counter" id="counter">0 / 0</span>
+    </div>
+    <div class="btn-grp">
+      <button class="btn" id="refBtn">刷新</button>
+      <button class="btn" id="rotBtn">旋转</button>
+      <button class="btn" id="homeBtn">返回</button>
+    </div>
+  </div>
+  <div class="viewer" id="viewer">
+    <img id="posterImg" alt="宣传海报">
+    <div class="msg" id="msgBox">正在加载海报...</div>
+  </div>
 </div>
-
 <script>
-let POSTERS = [];
-let idx = 0;
-let timer = null;
-let isPaused = false;
-const stage = document.getElementById("stage");
+(function(){
+  var SLIDE_MS = 10000;
+  var IDLE_MS = 60000;
+  var LIST = [];
+  var IDX = 0;
+  var PAUSED = false;
+  var FIT_MODE = "contain";
+  try{
+    var sf = localStorage.getItem("ticai_poster_fit");
+    if(sf === "cover" || sf === "contain") FIT_MODE = sf;
+  }catch(e){}
 
-async function loadList() {
-  try {
-    const res = await fetch("./posters.json?t=" + Date.now());
-    if(!res.ok) throw new Error();
-    POSTERS = await res.json();
-    if(POSTERS.length) show(0);
-    else stage.innerHTML = '<div class="error">海报列表为空，请先传图</div>';
-  } catch(e) {
-    stage.innerHTML = '<div class="error">读取失败，请检查网络或刷新</div>';
+  var ROT = -1;
+  try{ ROT = parseInt(localStorage.getItem("ticai_rot") || "-1", 10); }catch(e){}
+  if(ROT !== 0 && ROT !== 90 && ROT !== 180 && ROT !== 270){
+    ROT = (window.innerWidth > window.innerHeight) ? 90 : 0;
   }
-}
 
-function show(i) {
-  if(!POSTERS.length) return;
-  idx = (i + POSTERS.length) % POSTERS.length;
-  stage.innerHTML = `<img class="poster" src="${POSTERS[idx]}?t=${Date.now()}" alt="">`;
-  resetTimer();
-}
-
-function next() {
-  if(!isPaused) show(idx + 1);
-}
-
-function prev() {
-  show(idx - 1);
-}
-
-function resetTimer() {
-  clearTimeout(timer);
-  if(!isPaused && POSTERS.length > 1) {
-    timer = setTimeout(next, 10000);
+  function hasClass(el, cls){
+    return (" " + el.className + " ").indexOf(" " + cls + " ") !== -1;
   }
-}
+  function addClass(el, cls){
+    if(!hasClass(el, cls)) el.className = el.className ? (el.className + " " + cls) : cls;
+  }
+  function removeClass(el, cls){
+    el.className = (" " + el.className + " ").replace(new RegExp(" " + cls + " ", "g"), " ").replace(/^\s+|\s+$/g, "");
+  }
+  function toggleClass(el, cls, force){
+    if(force) addClass(el, cls);
+    else removeClass(el, cls);
+  }
+  function inTopbar(el){
+    while(el && el !== document){
+      if(el.id === "topbar") return true;
+      el = el.parentNode;
+    }
+    return false;
+  }
 
-function togglePause() {
-  isPaused = !isPaused;
-  const hint = stage.querySelector(".hint");
-  if(hint) stage.removeChild(hint);
-  
-  const div = document.createElement("div");
-  div.className = "hint" + (isPaused ? " paused" : "");
-  div.innerHTML = `<span>${idx+1}/${POSTERS.length}</span><span>·</span><span>${isPaused ? '已暂停（按确认键继续）' : '10秒自动切换'}</span>`;
-  stage.appendChild(div);
-  
-  if(!isPaused) resetTimer();
-  else clearTimeout(timer);
-}
+  function getStageSize(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var swapped = (ROT === 90 || ROT === 270);
+    var w = Math.floor((swapped ? vh : vw) / 2) * 2;
+    var h = Math.floor((swapped ? vw : vh) / 2) * 2;
+    return { w: w, h: h };
+  }
 
-window.addEventListener("keydown", (e) => {
-  const k = e.key;
-  if(k === "ArrowLeft" || k === "ArrowUp") { prev(); e.preventDefault(); }
-  else if(k === "ArrowRight" || k === "ArrowDown") { next(); e.preventDefault(); }
-  else if(k === "Enter" || k === " " || e.keyCode === 13) { togglePause(); e.preventDefault(); }
-});
+  function applyRotate(){
+    var s = document.getElementById("stage");
+    var b = document.getElementById("rotBtn");
+    var sz = getStageSize();
+    s.style.width = sz.w + "px";
+    s.style.height = sz.h + "px";
+    if(ROT === 90 || ROT === 270){
+      s.style.position = "fixed";
+      s.style.top = "50%";
+      s.style.left = "50%";
+      s.style.webkitTransform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+      s.style.transform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+    } else if(ROT === 180){
+      s.style.position = "fixed";
+      s.style.top = "0";
+      s.style.left = "0";
+      s.style.webkitTransform = "rotate(180deg)";
+      s.style.transform = "rotate(180deg)";
+    } else {
+      s.style.position = "static";
+      s.style.top = "";
+      s.style.left = "";
+      s.style.webkitTransform = "none";
+      s.style.transform = "none";
+    }
+    b.textContent = ROT ? ("旋转 " + ROT + "°") : "旋转";
+    toggleClass(b, "on", ROT !== 0);
+  }
 
-let startX = 0;
-stage.addEventListener("touchstart", (e) => startX = e.touches[0].clientX);
-stage.addEventListener("touchend", (e) => {
-  const diff = e.changedTouches[0].clientX - startX;
-  if(Math.abs(diff) < 30) { togglePause(); return; }
-  if(diff > 0) prev(); else next();
-});
+  function fitImage(){
+    var viewer = document.getElementById("viewer");
+    var img = document.getElementById("posterImg");
+    if(!viewer || !img || img.style.display === "none") return;
 
-loadList();
-setInterval(loadList, 5 * 60 * 1000);
+    var vw = viewer.clientWidth;
+    var vh = viewer.clientHeight;
+    var nw = img.naturalWidth || 0;
+    var nh = img.naturalHeight || 0;
+    if(!vw || !vh || !nw || !nh) return;
+
+    var scaleX = vw / nw;
+    var scaleY = vh / nh;
+    var scale = (FIT_MODE === "cover") ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+    var targetW = Math.round(nw * scale);
+    var targetH = Math.round(nh * scale);
+
+    img.style.width = targetW + "px";
+    img.style.height = targetH + "px";
+  }
+
+  function updateUI(){
+    var fitBtn = document.getElementById("fitBtn");
+    fitBtn.textContent = (FIT_MODE === "cover") ? "铺满" : "完整";
+    toggleClass(fitBtn, "on", FIT_MODE === "cover");
+
+    var pauseBtn = document.getElementById("pauseBtn");
+    pauseBtn.textContent = PAUSED ? "继续" : "暂停";
+    toggleClass(pauseBtn, "on", PAUSED);
+
+    var counter = document.getElementById("counter");
+    counter.textContent = LIST.length ? ((IDX + 1) + " / " + LIST.length) : "0 / 0";
+  }
+
+  function showSlide(n){
+    var img = document.getElementById("posterImg");
+    var msg = document.getElementById("msgBox");
+    if(!LIST.length){
+      img.style.display = "none";
+      msg.style.display = "block";
+      msg.innerHTML = "暂无海报图片<br>请先上传海报到 posters 文件夹";
+      updateUI();
+      return;
+    }
+    IDX = (n + LIST.length) % LIST.length;
+    updateUI();
+
+    var url = LIST[IDX];
+    var sep = (url.indexOf("?") === -1) ? "?" : "&";
+    var src = url + sep + "v=" + Math.floor(Date.now() / 60000);
+
+    img.onload = function(){
+      msg.style.display = "none";
+      img.style.display = "block";
+      fitImage();
+    };
+    img.onerror = function(){
+      img.style.display = "none";
+      msg.style.display = "block";
+      msg.innerHTML = "海报加载失败，请点击刷新";
+    };
+    img.src = src;
+
+    if(LIST.length > 1){
+      var nextIdx = (IDX + 1) % LIST.length;
+      var pre = new Image();
+      var nUrl = LIST[nextIdx];
+      var nSep = (nUrl.indexOf("?") === -1) ? "?" : "&";
+      pre.src = nUrl + nSep + "v=" + Math.floor(Date.now() / 60000);
+    }
+  }
+
+  var slideTimer = null;
+  function restartSlideTimer(){
+    clearInterval(slideTimer);
+    if(PAUSED || LIST.length <= 1) return;
+    slideTimer = setInterval(function(){
+      showSlide(IDX + 1);
+    }, SLIDE_MS);
+  }
+
+  var idleTimer = null;
+  function resetIdle(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      var st = document.getElementById("stage");
+      if(!hasClass(st, "hide-top")) hideTop();
+    }, IDLE_MS);
+  }
+
+  function showTop(){
+    removeClass(document.getElementById("stage"), "hide-top");
+    setTimeout(fitImage, 30);
+  }
+  function hideTop(){
+    addClass(document.getElementById("stage"), "hide-top");
+    setTimeout(fitImage, 30);
+  }
+
+  function parsePosters(raw){
+    var arr = [];
+    var srcList = [];
+    if(Object.prototype.toString.call(raw) === "[object Array]"){
+      srcList = raw;
+    } else if(raw && raw.posters && Object.prototype.toString.call(raw.posters) === "[object Array]"){
+      srcList = raw.posters;
+    } else if(raw && raw.files && Object.prototype.toString.call(raw.files) === "[object Array]"){
+      srcList = raw.files;
+    }
+    for(var i = 0; i < srcList.length; i++){
+      var item = srcList[i];
+      if(typeof item === "string" && item){
+        arr.push(item);
+      } else if(item && (item.url || item.path || item.src)){
+        arr.push(item.url || item.path || item.src);
+      }
+    }
+    return arr;
+  }
+
+  function loadPosters(isManual){
+    var refBtn = document.getElementById("refBtn");
+    if(isManual) refBtn.textContent = "刷新中";
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "./posters.json?t=" + Date.now(), true);
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      refBtn.textContent = "刷新";
+      if(xhr.status >= 200 && xhr.status < 300){
+        try{
+          var parsed = JSON.parse(xhr.responseText);
+          LIST = parsePosters(parsed);
+          if(IDX >= LIST.length) IDX = 0;
+          showSlide(IDX);
+          restartSlideTimer();
+          return;
+        }catch(e){}
+      }
+      if(!LIST.length){
+        document.getElementById("posterImg").style.display = "none";
+        var msg = document.getElementById("msgBox");
+        msg.style.display = "block";
+        msg.innerHTML = "未找到海报列表（posters.json）<br>请确认已上传海报并生成列表";
+        updateUI();
+      }
+    };
+    xhr.send();
+  }
+
+  document.getElementById("prevBtn").onclick = function(){
+    resetIdle();
+    showSlide(IDX - 1);
+    restartSlideTimer();
+  };
+  document.getElementById("nextBtn").onclick = function(){
+    resetIdle();
+    showSlide(IDX + 1);
+    restartSlideTimer();
+  };
+  document.getElementById("pauseBtn").onclick = function(){
+    resetIdle();
+    PAUSED = !PAUSED;
+    updateUI();
+    restartSlideTimer();
+  };
+  document.getElementById("fitBtn").onclick = function(){
+    resetIdle();
+    FIT_MODE = (FIT_MODE === "contain") ? "cover" : "contain";
+    try{ localStorage.setItem("ticai_poster_fit", FIT_MODE); }catch(e){}
+    updateUI();
+    fitImage();
+  };
+  document.getElementById("refBtn").onclick = function(){
+    resetIdle();
+    loadPosters(true);
+  };
+  document.getElementById("rotBtn").onclick = function(){
+    resetIdle();
+    ROT = (ROT + 90) % 360;
+    try{ localStorage.setItem("ticai_rot", String(ROT)); }catch(e){}
+    applyRotate();
+    setTimeout(fitImage, 30);
+  };
+  document.getElementById("homeBtn").onclick = function(){
+    resetIdle();
+    location.href = "./index.html?reset=1";
+  };
+
+  document.addEventListener("click", function(e){
+    var st = document.getElementById("stage");
+    if(hasClass(st, "hide-top") && !inTopbar(e.target)){
+      showTop();
+    }
+    resetIdle();
+  });
+  document.addEventListener("touchstart", function(){
+    var st = document.getElementById("stage");
+    if(hasClass(st, "hide-top")) showTop();
+    resetIdle();
+  });
+
+  // 电视遥控器导航
+  var navNodeList = document.querySelectorAll("#topbar button.btn");
+  var NAV_ELS = [];
+  for(var ni = 0; ni < navNodeList.length; ni++) NAV_ELS.push(navNodeList[ni]);
+  var navIdx = 0;
+
+  function setNavFocus(i){
+    navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
+    for(var j = 0; j < NAV_ELS.length; j++){
+      toggleClass(NAV_ELS[j], "remote-focus", j === navIdx);
+    }
+    try{ NAV_ELS[navIdx].focus(); }catch(e){}
+  }
+
+  for(var nj = 0; nj < NAV_ELS.length; nj++){
+    (function(el, idx){
+      el.addEventListener("focus", function(){
+        navIdx = idx;
+        for(var j = 0; j < NAV_ELS.length; j++){
+          toggleClass(NAV_ELS[j], "remote-focus", j === idx);
+        }
+      });
+    })(NAV_ELS[nj], nj);
+  }
+
+  document.addEventListener("keydown", function(e){
+    var k = e.key || "";
+    var code = e.keyCode || e.which || 0;
+    var isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
+    var isSpace = (k === " " || k === "Spacebar" || code === 32);
+    var isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
+    var isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
+    var isRight = (k === "ArrowRight" || code === 39 || code === 22);
+    var isUp = (k === "ArrowUp" || code === 38 || code === 19);
+    var isDown = (k === "ArrowDown" || code === 40 || code === 20);
+    if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
+
+    resetIdle();
+    var st = document.getElementById("stage");
+    if(hasClass(st, "hide-top")){
+      if(isLeft){
+        showSlide(IDX - 1);
+        restartSlideTimer();
+      } else if(isRight){
+        showSlide(IDX + 1);
+        restartSlideTimer();
+      } else {
+        showTop();
+        setNavFocus(navIdx);
+      }
+      if(e.preventDefault) e.preventDefault();
+      return;
+    }
+
+    if(isBack){
+      hideTop();
+      return;
+    }
+    if(isLeft || isUp){
+      setNavFocus(navIdx - 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isRight || isDown){
+      setNavFocus(navIdx + 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isEnter || isSpace){
+      NAV_ELS[navIdx].click();
+      if(e.preventDefault) e.preventDefault();
+    }
+  });
+
+  var rTimer = null;
+  window.addEventListener("resize", function(){
+    applyRotate();
+    clearTimeout(rTimer);
+    rTimer = setTimeout(fitImage, 80);
+  });
+
+  applyRotate();
+  updateUI();
+  loadPosters(false);
+  setInterval(function(){ loadPosters(false); }, 5 * 60 * 1000);
+  resetIdle();
+})();
 </script>
 </body>
 </html>
