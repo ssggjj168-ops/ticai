@@ -312,6 +312,10 @@
         return defVal;
       }
 
+      function isArray(obj) {
+        return Object.prototype.toString.call(obj) === '[object Array]';
+      }
+
       function toNumArr(arr) {
         var out = [];
         if (!arr) return out;
@@ -403,24 +407,75 @@
 
       function getGameList(game) {
         if (!allData) return [];
+        var gamesRoot = (allData.games && typeof allData.games === 'object') ? allData.games : allData;
         var keyMap = {
           dlt: ['dlt', 'DLT'],
           qxc: ['qxc', 'QXC'],
           pl3: ['pl3', 'PL3', 'p3'],
           pl5: ['pl5', 'PL5', 'p5']
         };
-        var raw = pick(allData, keyMap[game], []);
-        if (!raw || !raw.length) return [];
+        var raw = pick(gamesRoot, keyMap[game], null);
+        if (!raw) return [];
+        if (!isArray(raw)) {
+          raw = pick(raw, ['list', 'draws', 'history', 'records', 'items', 'data'], []);
+        }
+        if (!isArray(raw) || !raw.length) return [];
         var list = raw.slice(0);
         if (list.length > 1) {
-          var i0 = parseInt(pick(list[0], ['issue', 'period', 'draw_num'], '0'), 10);
-          var i1 = parseInt(pick(list[list.length - 1], ['issue', 'period', 'draw_num'], '0'), 10);
+          var i0 = parseInt(pick(list[0], ['i', 'issue', 'period', 'draw_num'], '0'), 10);
+          var i1 = parseInt(pick(list[list.length - 1], ['i', 'issue', 'period', 'draw_num'], '0'), 10);
           if (i0 > i1) list.reverse();
         }
         if (list.length > LIMIT) {
           list = list.slice(list.length - LIMIT);
         }
         return list;
+      }
+
+      function getExtraObj(game, lastItem) {
+        var pool = pick(lastItem, ['pool', 'p', 'prize_pool', 'pool_text'], '');
+        var p1 = pick(lastItem, ['first_prize', 'prize1', 'first', 'prize_1', 'first_count', 'p1'], '');
+        var p1Add = pick(lastItem, ['add_prize', 'prize1_add', 'add', 'add_count', 'p1_add'], '');
+
+        var containers = [
+          allData && allData.info,
+          allData && allData.extra,
+          allData && allData.meta,
+          allData && allData.summary,
+          allData && allData.latest,
+          allData && allData.pools
+        ];
+        for (var i = 0; i < containers.length; i++) {
+          var c = containers[i];
+          if (c && c[game]) {
+            var sub = c[game];
+            if (typeof sub === 'string' && !pool) {
+              pool = sub;
+            } else if (typeof sub === 'object') {
+              if (!pool) pool = pick(sub, ['pool', 'p', 'prize_pool', 'pool_text'], '');
+              if (p1 === '') p1 = pick(sub, ['first_prize', 'prize1', 'first', 'prize_1', 'first_count', 'p1'], '');
+              if (p1Add === '') p1Add = pick(sub, ['add_prize', 'prize1_add', 'add', 'add_count', 'p1_add'], '');
+            }
+          }
+        }
+        return {
+          pool: pool,
+          p1: p1 === '' ? '0' : p1,
+          p1Add: p1Add === '' ? '0' : p1Add
+        };
+      }
+
+      function getDltBalls(item) {
+        var f = toNumArr(pick(item, ['front', 'red', 'front_balls'], []));
+        var b = toNumArr(pick(item, ['back', 'blue', 'back_balls'], []));
+        if (f.length === 0 && b.length === 0) {
+          var n = toNumArr(pick(item, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
+          if (n.length >= 7) {
+            f = n.slice(0, 5);
+            b = n.slice(5, 7);
+          }
+        }
+        return { front: f, back: b };
       }
 
       function makeNumSpan(txt, color, cellW, rowH, isTwoDigit) {
@@ -488,9 +543,9 @@
         var rowHeights = distributeInt(tableBodyH, TOTAL_ROWS);
         var avgRowH = Math.floor(tableBodyH / TOTAL_ROWS);
 
-        var firstIssue = pick(list[0], ['issue', 'period', 'draw_num'], '');
+        var firstIssue = pick(list[0], ['i', 'issue', 'period', 'draw_num'], '');
         var lastItem = list[list.length - 1];
-        var lastIssue = pick(lastItem, ['issue', 'period', 'draw_num'], '');
+        var lastIssue = pick(lastItem, ['i', 'issue', 'period', 'draw_num'], '');
 
         var titleMap = {
           dlt: '超级大乐透',
@@ -508,14 +563,12 @@
         html.push('</div>');
 
         var numCols = 0;
-        var extraCols = [];
         if (currentGame === 'dlt') {
           numCols = 47;
         } else if (currentGame === 'qxc') {
           numCols = 75;
         } else if (currentGame === 'pl3') {
           numCols = 40;
-          extraCols = ['open'];
         } else if (currentGame === 'pl5') {
           numCols = 52;
         }
@@ -624,12 +677,13 @@
           var stripe = (r % 2 === 1);
           html.push('<tr style="height:' + rh + 'px;">');
 
-          var iss = isBlank ? '' : pick(item, ['issue', 'period', 'draw_num'], '');
+          var iss = isBlank ? '' : pick(item, ['i', 'issue', 'period', 'draw_num'], '');
           html.push('<td class="issue-cell" style="font-size:' + issueFs + 'px;background:' + (stripe ? '#f1f5f9' : '#f8fafc') + ';">' + iss + '</td>');
 
           if (currentGame === 'dlt') {
-            var front = isBlank ? [] : toNumArr(pick(item, ['front', 'red', 'front_balls'], []));
-            var back = isBlank ? [] : toNumArr(pick(item, ['back', 'blue', 'back_balls'], []));
+            var dltBalls = isBlank ? { front: [], back: [] } : getDltBalls(item);
+            var front = dltBalls.front;
+            var back = dltBalls.back;
             var hitColor = (r % 2 === 0) ? '#1d4ed8' : '#dc2626';
             for (var fn = 1; fn <= 35; fn++) {
               var bgF = stripe ? '#fef3c7' : '#fffbeb';
@@ -642,7 +696,7 @@
               html.push('<td style="background:' + bgB + ';">' + cellB + '</td>');
             }
           } else if (currentGame === 'qxc') {
-            var qNums = isBlank ? [] : toNumArr(pick(item, ['nums', 'numbers', 'digits', 'balls'], []));
+            var qNums = isBlank ? [] : toNumArr(pick(item, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
             if (!isBlank && qNums.length === 0) {
               var qf = toNumArr(pick(item, ['front'], []));
               var qb = toNumArr(pick(item, ['back'], []));
@@ -661,7 +715,7 @@
               }
             }
           } else if (currentGame === 'pl3') {
-            var p3Nums = isBlank ? [] : toNumArr(pick(item, ['nums', 'numbers', 'digits', 'balls'], []));
+            var p3Nums = isBlank ? [] : toNumArr(pick(item, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
             var openTxt = isBlank ? '' : p3Nums.join(' ');
             var openFs = Math.max(8, Math.min(14, Math.round(Math.min(rh - 2, openW * 0.24))));
             html.push('<td style="font-size:' + openFs + 'px;font-weight:700;color:#1d4ed8;background:' + (stripe ? '#f1f5f9' : '#ffffff') + ';">' + openTxt + '</td>');
@@ -688,7 +742,7 @@
               html.push('<td style="background:' + bgZ + ';">' + cz + '</td>');
             }
           } else if (currentGame === 'pl5') {
-            var p5Nums = isBlank ? [] : toNumArr(pick(item, ['nums', 'numbers', 'digits', 'balls'], []));
+            var p5Nums = isBlank ? [] : toNumArr(pick(item, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
             var p5Colors = ['#dc2626', '#1d4ed8', '#15803d', '#d97706', '#7c3aed'];
             var p5RowA = ['#fffbeb', '#eff6ff', '#f0fdf4', '#fefce8', '#f5f3ff'];
             var p5RowB = ['#fef3c7', '#dbeafe', '#dcfce7', '#fef9c3', '#ede9fe'];
@@ -727,43 +781,39 @@
         var ballSize = Math.max(20, Math.min(36, Math.round(footerH * (currentGame === 'dlt' || currentGame === 'qxc' ? 0.34 : 0.62))));
         var ballFs = Math.max(11, Math.round(ballSize * 0.5));
         var labelFs = Math.max(12, Math.min(22, Math.round(ballSize * 0.62)));
+        var extra = getExtraObj(currentGame, lastItem);
 
         html.push('<div class="footer" style="height:' + footerH + 'px;">');
         if (currentGame === 'dlt') {
           var infoH = Math.round(footerH * 0.44);
           var botH = footerH - infoH;
-          var p1 = pick(lastItem, ['first_prize', 'prize1', 'first', 'prize_1', 'first_count'], '0');
-          var p1Add = pick(lastItem, ['add_prize', 'prize1_add', 'add', 'add_count'], '0');
-          var poolDlt = pick(lastItem, ['pool', 'prize_pool', 'pool_text'], '');
           html.push('<div class="info-row" style="height:' + infoH + 'px;font-size:' + infoFs + 'px;">');
-          html.push('<span class="info-left">第' + lastIssue + '期开奖：一等奖 <span class="highlight-red">' + p1 + '</span>注，追加 <span class="highlight-red">' + p1Add + '</span>注</span>');
-          if (poolDlt) {
-            html.push('<span class="info-right">奖池公告 <span class="highlight-red">' + poolDlt + '</span></span>');
+          html.push('<span class="info-left">第' + lastIssue + '期开奖：一等奖 <span class="highlight-red">' + extra.p1 + '</span>注，追加 <span class="highlight-red">' + extra.p1Add + '</span>注</span>');
+          if (extra.pool) {
+            html.push('<span class="info-right">奖池公告 <span class="highlight-red">' + extra.pool + '</span></span>');
           }
           html.push('</div>');
 
-          var dltF = toNumArr(pick(lastItem, ['front', 'red', 'front_balls'], []));
-          var dltB = toNumArr(pick(lastItem, ['back', 'blue', 'back_balls'], []));
+          var dltLast = getDltBalls(lastItem);
           html.push('<div class="bottom-row" style="height:' + botH + 'px;">');
           html.push('<span class="latest-label" style="font-size:' + labelFs + 'px;">最新开奖号码</span>');
-          for (var bi = 0; bi < dltF.length; bi++) {
-            html.push('<span class="ball blue" style="width:' + ballSize + 'px;height:' + ballSize + 'px;line-height:' + ballSize + 'px;font-size:' + ballFs + 'px;">' + pad2(dltF[bi]) + '</span>');
+          for (var bi = 0; bi < dltLast.front.length; bi++) {
+            html.push('<span class="ball blue" style="width:' + ballSize + 'px;height:' + ballSize + 'px;line-height:' + ballSize + 'px;font-size:' + ballFs + 'px;">' + pad2(dltLast.front[bi]) + '</span>');
           }
-          for (var bj = 0; bj < dltB.length; bj++) {
-            html.push('<span class="ball red" style="width:' + ballSize + 'px;height:' + ballSize + 'px;line-height:' + ballSize + 'px;font-size:' + ballFs + 'px;">' + pad2(dltB[bj]) + '</span>');
+          for (var bj = 0; bj < dltLast.back.length; bj++) {
+            html.push('<span class="ball red" style="width:' + ballSize + 'px;height:' + ballSize + 'px;line-height:' + ballSize + 'px;font-size:' + ballFs + 'px;">' + pad2(dltLast.back[bj]) + '</span>');
           }
           html.push('</div>');
         } else if (currentGame === 'qxc') {
           var qInfoH = Math.round(footerH * 0.44);
           var qBotH = footerH - qInfoH;
-          var poolQxc = pick(lastItem, ['pool', 'prize_pool', 'pool_text'], '');
           html.push('<div class="info-row" style="height:' + qInfoH + 'px;font-size:' + infoFs + 'px;">');
-          if (poolQxc) {
-            html.push('<span class="info-right">奖池公告 <span class="highlight-red">' + poolQxc + '</span></span>');
+          if (extra.pool) {
+            html.push('<span class="info-right">奖池公告 <span class="highlight-red">' + extra.pool + '</span></span>');
           }
           html.push('</div>');
 
-          var qLatest = toNumArr(pick(lastItem, ['nums', 'numbers', 'digits', 'balls'], []));
+          var qLatest = toNumArr(pick(lastItem, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
           if (qLatest.length === 0) {
             qLatest = toNumArr(pick(lastItem, ['front'], [])).concat(toNumArr(pick(lastItem, ['back'], [])));
           }
@@ -775,7 +825,7 @@
           }
           html.push('</div>');
         } else {
-          var oLatest = toNumArr(pick(lastItem, ['nums', 'numbers', 'digits', 'balls'], []));
+          var oLatest = toNumArr(pick(lastItem, ['n', 'nums', 'numbers', 'digits', 'balls'], []));
           html.push('<div class="bottom-row" style="height:' + footerH + 'px;">');
           html.push('<span class="latest-label" style="font-size:' + labelFs + 'px;">最新开奖号码</span>');
           for (var oi = 0; oi < oLatest.length; oi++) {
