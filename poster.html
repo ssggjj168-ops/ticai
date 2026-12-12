@@ -136,12 +136,16 @@ button.btn.remote-focus,button.btn:focus{
 <script>
 (function(){
   var SLIDE_MS = 10000;
-  var LOAD_TIMEOUT_MS = 25000;
+  var LOAD_TIMEOUT_MS = 30000;
   var IDLE_MS = 60000;
+  var DB_NAME = "ticai_poster_db";
+  var STORE_NAME = "imgs";
+  var LIST_STORAGE_KEY = "ticai_posters_cache";
+
   var LIST = [];
   var LIST_KEY = "";
-  var CACHE_VER = "";
-  var PRELOADED = {};
+  var MEM_CACHE = {};
+  var DB = null;
   var IDX = 0;
   var PAUSED = false;
   var FIT_MODE = "contain";
@@ -179,11 +183,122 @@ button.btn.remote-focus,button.btn:focus{
   function safeUrl(u){
     try{ return encodeURI(decodeURI(u)); }catch(e){ return u; }
   }
-  function buildSrc(u){
-    var url = safeUrl(u);
-    if(!CACHE_VER) return url;
-    var sep = (url.indexOf("?") === -1) ? "?" : "&";
-    return url + sep + "v=" + CACHE_VER;
+
+  // IndexedDB 本地缓存封装
+  function openDB(cb){
+    var idb = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB;
+    if(!idb){ cb(null); return; }
+    try{
+      var req = idb.open(DB_NAME, 1);
+      req.onupgradeneeded = function(e){
+        var db = e.target.result;
+        if(!db.objectStoreNames.contains(STORE_NAME)){
+          db.createObjectStore(STORE_NAME, { keyPath: "url" });
+        }
+      };
+      req.onsuccess = function(e){
+        DB = e.target.result;
+        cb(DB);
+      };
+      req.onerror = function(){ cb(null); };
+    }catch(e){
+      cb(null);
+    }
+  }
+
+  function dbGet(url, cb){
+    if(MEM_CACHE[url]){ cb(MEM_CACHE[url]); return; }
+    if(!DB){ cb(null); return; }
+    try{
+      var tx = DB.transaction([STORE_NAME], "readonly");
+      var req = tx.objectStore(STORE_NAME).get(url);
+      req.onsuccess = function(e){
+        var res = e.target.result;
+        if(res && res.data){
+          MEM_CACHE[url] = res.data;
+          cb(res.data);
+        } else {
+          cb(null);
+        }
+      };
+      req.onerror = function(){ cb(null); };
+    }catch(e){ cb(null); }
+  }
+
+  function dbPut(url, dataUrl){
+    MEM_CACHE[url] = dataUrl;
+    if(!DB) return;
+    try{
+      var tx = DB.transaction([STORE_NAME], "readwrite");
+      tx.objectStore(STORE_NAME).put({ url: url, data: dataUrl });
+    }catch(e){}
+  }
+
+  function dbClear(cb){
+    MEM_CACHE = {};
+    if(!DB){ if(cb) cb(); return; }
+    try{
+      var tx = DB.transaction([STORE_NAME], "readwrite");
+      var req = tx.objectStore(STORE_NAME).clear();
+      req.onsuccess = function(){ if(cb) cb(); };
+      req.onerror = function(){ if(cb) cb(); };
+    }catch(e){ if(cb) cb(); }
+  }
+
+  function downloadAndCache(url, forceFresh, cb){
+    var netUrl = safeUrl(url) + (forceFresh ? ((url.indexOf("?") === -1 ? "?" : "&") + "v=" + Date.now()) : "");
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", netUrl, true);
+    xhr.responseType = "blob";
+    xhr.timeout = LOAD_TIMEOUT_MS;
+    xhr.onreadystatechange = function(){
+      if(xhr.readyState !== 4) return;
+      if(xhr.status >= 200 && xhr.status < 300 && xhr.response){
+        try{
+          var reader = new FileReader();
+          reader.onloadend = function(){
+            var dataUrl = reader.result;
+            if(dataUrl && typeof dataUrl === "string"){
+              dbPut(url, dataUrl);
+              cb(true, dataUrl);
+            } else {
+              cb(false, null);
+            }
+          };
+          reader.onerror = function(){ cb(false, null); };
+          reader.readAsDataURL(xhr.response);
+        }catch(e){
+          cb(false, null);
+        }
+      } else {
+        cb(false, null);
+      }
+    };
+    xhr.ontimeout = function(){ cb(false, null); };
+    xhr.onerror = function(){ cb(false, null); };
+    try{ xhr.send(); }catch(e){ cb(false, null); }
+  }
+
+  function preloadAllToLocal(forceFresh){
+    var i = 0;
+    function next(){
+      if(i >= LIST.length) return;
+      var u = LIST[i++];
+      if(!forceFresh && MEM_CACHE[u]){
+        next();
+        return;
+      }
+      dbGet(u, function(cached){
+        if(!forceFresh && cached){
+          next();
+          return;
+        }
+        downloadAndCache(u, forceFresh, function(){
+          setTimeout(next, 100);
+        });
+      });
+    }
+    next();
   }
 
   function getStageSize(){
@@ -257,33 +372,40 @@ button.btn.remote-focus,button.btn:focus{
     counter.textContent = LIST.length ? ((IDX + 1) + " / " + LIST.length) : "0 / 0";
   }
 
-  function preloadAll(){
-    for(var i = 0; i < LIST.length; i++){
-      var s = buildSrc(LIST[i]);
-      if(PRELOADED[s]) continue;
-      (function(src){
-        var im = new Image();
-        im.onload = function(){ PRELOADED[src] = im; };
-        im.src = src;
-      })(s);
-    }
-  }
-
   var slideTimer = null;
-  var loadTimer = null;
   var reqToken = 0;
 
   function scheduleNext(ms){
     clearTimeout(slideTimer);
     if(PAUSED || LIST.length <= 1) return;
     slideTimer = setTimeout(function(){
-      showSlide(IDX + 1);
+      showSlide(IDX + 1, false);
     }, ms || SLIDE_MS);
   }
 
-  function showSlide(n){
+  function displayImageSrc(src, token){
+    if(token !== reqToken) return;
+    var img = document.getElementById("posterImg");
+    var msg = document.getElementById("msgBox");
+    img.onload = function(){
+      if(token !== reqToken) return;
+      msg.style.display = "none";
+      img.style.display = "block";
+      fitImage();
+      scheduleNext(SLIDE_MS);
+    };
+    img.onerror = function(){
+      if(token !== reqToken) return;
+      img.style.display = "none";
+      msg.style.display = "block";
+      msg.innerHTML = "海报显示失败";
+      scheduleNext(3000);
+    };
+    img.src = src;
+  }
+
+  function showSlide(n, forceFresh){
     clearTimeout(slideTimer);
-    clearTimeout(loadTimer);
     reqToken++;
     var myToken = reqToken;
 
@@ -299,53 +421,35 @@ button.btn.remote-focus,button.btn:focus{
     IDX = (n + LIST.length) % LIST.length;
     updateUI();
 
-    var src = buildSrc(LIST[IDX]);
-    if(PRELOADED[src]){
-      img.src = src;
-      msg.style.display = "none";
-      img.style.display = "block";
-      fitImage();
-      scheduleNext(SLIDE_MS);
+    var url = LIST[IDX];
+    if(!forceFresh && MEM_CACHE[url]){
+      displayImageSrc(MEM_CACHE[url], myToken);
       return;
     }
 
-    if(img.style.display === "none"){
-      msg.style.display = "block";
-      msg.innerHTML = "正在加载海报 (" + (IDX + 1) + "/" + LIST.length + ")...";
-    }
-
-    var loader = new Image();
-    loadTimer = setTimeout(function(){
+    dbGet(url, function(cachedData){
       if(myToken !== reqToken) return;
+      if(!forceFresh && cachedData){
+        displayImageSrc(cachedData, myToken);
+        return;
+      }
+
       if(img.style.display === "none"){
         msg.style.display = "block";
-        msg.innerHTML = "图片加载较慢或超时<br>文件：" + LIST[IDX];
+        msg.innerHTML = "正在缓存海报 (" + (IDX + 1) + "/" + LIST.length + ")...<br>首次缓存后将本地秒开";
       }
-      scheduleNext(3000);
-    }, LOAD_TIMEOUT_MS);
 
-    loader.onload = function(){
-      if(myToken !== reqToken) return;
-      clearTimeout(loadTimer);
-      PRELOADED[src] = loader;
-      img.src = src;
-      msg.style.display = "none";
-      img.style.display = "block";
-      fitImage();
-      scheduleNext(SLIDE_MS);
-      preloadAll();
-    };
-
-    loader.onerror = function(){
-      if(myToken !== reqToken) return;
-      clearTimeout(loadTimer);
-      img.style.display = "none";
-      msg.style.display = "block";
-      msg.innerHTML = "海报加载失败<br>文件：" + LIST[IDX];
-      scheduleNext(3000);
-    };
-
-    loader.src = src;
+      downloadAndCache(url, forceFresh, function(ok, dataUrl){
+        if(myToken !== reqToken) return;
+        if(ok && dataUrl){
+          displayImageSrc(dataUrl, myToken);
+          preloadAllToLocal(false);
+        } else {
+          // 如果 Blob 缓存失败，退回直连 URL
+          displayImageSrc(safeUrl(url), myToken);
+        }
+      });
+    });
   }
 
   var idleTimer = null;
@@ -402,18 +506,22 @@ button.btn.remote-focus,button.btn:focus{
           var nextKey = nextList.join("|");
           var listChanged = (nextKey !== LIST_KEY);
 
-          if(isManual || listChanged){
-            if(isManual){
-              CACHE_VER = String(Date.now());
-              PRELOADED = {};
-            } else if(listChanged && LIST_KEY !== ""){
-              CACHE_VER = String(Date.now());
-              PRELOADED = {};
-            }
+          if(isManual){
+            dbClear(function(){
+              LIST = nextList;
+              LIST_KEY = nextKey;
+              try{ localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(LIST)); }catch(e){}
+              if(IDX >= LIST.length) IDX = 0;
+              showSlide(IDX, true);
+              preloadAllToLocal(true);
+            });
+          } else if(listChanged){
             LIST = nextList;
             LIST_KEY = nextKey;
+            try{ localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(LIST)); }catch(e){}
             if(IDX >= LIST.length) IDX = 0;
-            showSlide(IDX);
+            showSlide(IDX, false);
+            preloadAllToLocal(false);
           }
           return;
         }catch(e){}
@@ -431,11 +539,11 @@ button.btn.remote-focus,button.btn:focus{
 
   document.getElementById("prevBtn").onclick = function(){
     resetIdle();
-    showSlide(IDX - 1);
+    showSlide(IDX - 1, false);
   };
   document.getElementById("nextBtn").onclick = function(){
     resetIdle();
-    showSlide(IDX + 1);
+    showSlide(IDX + 1, false);
   };
   document.getElementById("pauseBtn").onclick = function(){
     resetIdle();
@@ -521,9 +629,9 @@ button.btn.remote-focus,button.btn:focus{
     var st = document.getElementById("stage");
     if(hasClass(st, "hide-top")){
       if(isLeft){
-        showSlide(IDX - 1);
+        showSlide(IDX - 1, false);
       } else if(isRight){
-        showSlide(IDX + 1);
+        showSlide(IDX + 1, false);
       } else {
         showTop();
         setNavFocus(navIdx);
@@ -557,8 +665,21 @@ button.btn.remote-focus,button.btn:focus{
 
   applyRotate();
   updateUI();
-  loadPosters(false);
-  setInterval(function(){ loadPosters(false); }, 5 * 60 * 1000);
+  openDB(function(){
+    try{
+      var savedStr = localStorage.getItem(LIST_STORAGE_KEY);
+      if(savedStr){
+        var savedList = JSON.parse(savedStr);
+        if(savedList && savedList.length){
+          LIST = savedList;
+          LIST_KEY = LIST.join("|");
+          showSlide(0, false);
+        }
+      }
+    }catch(e){}
+    loadPosters(false);
+    setInterval(function(){ loadPosters(false); }, 5 * 60 * 1000);
+  });
   resetIdle();
 })();
 </script>
