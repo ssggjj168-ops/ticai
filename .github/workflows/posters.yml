@@ -15,12 +15,70 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate posters.json
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Pillow
+        run: pip install --quiet pillow
+      - name: Compress posters and generate posters.json
         run: |
           python3 - << 'EOF'
           import json, os
+          from PIL import Image, ImageOps
+
           os.makedirs("posters", exist_ok=True)
+          MAX_SIDE = 1920
           exts = (".jpg", ".jpeg", ".png", ".webp", ".gif")
+
+          for fname in sorted(os.listdir("posters")):
+              if fname.startswith("."):
+                  continue
+              fpath = os.path.join("posters", fname)
+              if not os.path.isfile(fpath):
+                  continue
+              low = fname.lower()
+              if not low.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                  continue
+              try:
+                  fsize = os.path.getsize(fpath)
+                  with Image.open(fpath) as im:
+                      im = ImageOps.exif_transpose(im)
+                      w, h = im.size
+                      need_resize = max(w, h) > MAX_SIDE
+                      need_compress = need_resize or (fsize > 500 * 1024)
+                      if not need_compress:
+                          continue
+                      if need_resize:
+                          scale = MAX_SIDE / float(max(w, h))
+                          im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.Resampling.LANCZOS)
+
+                      if low.endswith(".png"):
+                          has_alpha = False
+                          if im.mode in ("RGBA", "LA"):
+                              alpha = im.getchannel("A")
+                              if alpha.getextrema()[0] < 255:
+                                  has_alpha = True
+                          elif im.mode == "P" and "transparency" in im.info:
+                              has_alpha = True
+
+                          if not has_alpha and fsize > 600 * 1024:
+                              new_name = os.path.splitext(fname)[0] + ".jpg"
+                              new_path = os.path.join("posters", new_name)
+                              im.convert("RGB").save(new_path, "JPEG", quality=85, optimize=True, progressive=True)
+                              if new_path != fpath and os.path.exists(fpath):
+                                  os.remove(fpath)
+                          else:
+                              im.save(fpath, "PNG", optimize=True)
+                      elif low.endswith(".webp"):
+                          im.save(fpath, "WEBP", quality=85, method=4)
+                      else:
+                          if im.mode not in ("RGB", "L"):
+                              im = im.convert("RGB")
+                          im.save(fpath, "JPEG", quality=85, optimize=True, progressive=True)
+              except Exception as e:
+                  print(f"Skip {fname}: {e}")
+
           files = sorted(
               "posters/" + f
               for f in os.listdir("posters")
@@ -29,12 +87,12 @@ jobs:
           with open("posters.json", "w", encoding="utf-8") as fp:
               json.dump({"posters": files}, fp, ensure_ascii=False, indent=2)
           EOF
-      - name: Commit posters.json
+      - name: Commit posters and posters.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add posters.json
+          git add posters posters.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update posters.json"
+            git commit -m "Optimize posters and update posters.json"
             git push
           fi
