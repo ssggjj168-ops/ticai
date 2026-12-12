@@ -150,7 +150,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
     <div class="btn-grp" id="ctrlBtns">
       <button class="btn" id="ref">刷新</button>
       <button class="btn" id="rot">旋转</button>
-      <button class="btn" id="fs">全屏</button>
+      <button class="btn" id="home">返回</button>
     </div>
   </div>
   <div class="wrap">
@@ -675,16 +675,9 @@ function hideTop(){
   document.getElementById("stage").classList.add("hide-top");
   setTimeout(fitTVLayout, 30);
 }
-document.getElementById("fs").onclick = () => {
+document.getElementById("home").onclick = () => {
   resetIdle();
-  const st = document.getElementById("stage");
-  if(!st.classList.contains("hide-top")){
-    document.documentElement.requestFullscreen?.().catch(() => {});
-    hideTop();
-  } else {
-    document.exitFullscreen?.().catch(() => {});
-    showTop();
-  }
+  location.href = "./index.html?reset=1";
 };
 
 document.addEventListener("click", (e) => {
