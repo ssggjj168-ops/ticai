@@ -370,8 +370,8 @@ function fitTVLayout(){
   var baseRowH = Math.max(16, Math.floor(availH / totalRows));
   var remPx = Math.max(0, availH - baseRowH * totalRows);
 
-  var numFont = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.85 : 0.90), baseRowH * 0.66, 32)));
-  var subFont = Math.round(Math.max(10, Math.min(cellW * 0.78, head2H * 0.64, 19)));
+  var numFont = Math.round(Math.max(11, Math.min(cellW * (isQxc ? 0.76 : 0.84), baseRowH * 0.64, 30)));
+  var subFont = Math.round(Math.max(9, Math.min(cellW * 0.72, head2H * 0.62, 18)));
   var mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
   var sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
   var winFont = winW ? Math.round(Math.max(11, Math.min(winW * 0.24, baseRowH * 0.56, 22))) : 0;
@@ -382,9 +382,7 @@ function fitTVLayout(){
     tr1Th[i].style.fontSize = (tr1Th[i].classList.contains("col-stat") ? statThFont : mainFont) + "px";
   }
   for(i = 0; i < tr2Th.length; i++){
-    var is2 = tr2Th[i].textContent.length >= 2;
     tr2Th[i].style.fontSize = subFont + "px";
-    if(is2 && cellW < 24) tr2Th[i].style.letterSpacing = "-1px";
   }
 
   for(var idx = 0; idx < bodyRows.length; idx++){
@@ -398,22 +396,15 @@ function fitTVLayout(){
     for(var j = 0; j < sTds.length; j++) sTds[j].style.fontSize = statTdFont + "px";
     var sps = tr.querySelectorAll(".num, .dlt-r, .dlt-b");
     for(j = 0; j < sps.length; j++){
-      var sp = sps[j];
-      var sp2 = sp.textContent.length >= 2;
-      sp.style.fontSize = numFont + "px";
-      if(sp2 && cellW < 26){
-        sp.style.letterSpacing = "-1px";
-        sp.style.webkitTransform = "scaleX(0.82) scaleY(1.18)";
-        sp.style.transform = "scaleX(0.82) scaleY(1.18)";
-      } else {
-        sp.style.letterSpacing = "";
-        sp.style.webkitTransform = "scaleY(1.18)";
-        sp.style.transform = "scaleY(1.18)";
-      }
+      sps[j].style.fontSize = numFont + "px";
     }
   }
 
   scroll.scrollTop = 0;
+}
+
+function scheduleFit(){
+  setTimeout(fitTVLayout, 60);
 }
 
 function render(){
@@ -578,7 +569,7 @@ function render(){
     card.innerHTML = h;
   }
 
-  setTimeout(fitTVLayout, 20);
+  scheduleFit();
 }
 
 var gameBtnList = document.querySelectorAll("#gameBtns [data-game]");
@@ -598,16 +589,16 @@ document.getElementById("rot").onclick = function(){
   ROT = (ROT + 90) % 360;
   try { localStorage.setItem("ticai_rot", String(ROT)); } catch(e) {}
   applyRotate();
-  setTimeout(fitTVLayout, 30);
+  scheduleFit();
 };
 
 function showTop(){
   document.getElementById("stage").classList.remove("hide-top");
-  setTimeout(fitTVLayout, 30);
+  scheduleFit();
 }
 function hideTop(){
   document.getElementById("stage").classList.add("hide-top");
-  setTimeout(fitTVLayout, 30);
+  scheduleFit();
 }
 document.getElementById("fs").onclick = function(){
   var st = document.getElementById("stage");
