@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>体彩海报轮播</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0f172a;color:#ffffff;font-family:sans-serif}
+#stage{width:100vw;height:100vh;position:relative;display:flex;align-items:center;justify-content:center}
+img.poster{max-width:100%;max-height:100%;object-fit:contain;transition:opacity 0.4s ease}
+.hint{
+  position:absolute;bottom:24px;left:24px;background:rgba(0,0,0,0.6);
+  padding:6px 14px;border-radius:20px;font-size:14px;pointer-events:none;z-index:10;
+  display:flex;align-items:center;gap:8px
+}
+.paused{color:#f59e0b}
+.error{padding:40px;text-align:center;font-size:18px;color:#94a3b8}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="error">正在加载海报...</div>
+</div>
+
+<script>
+let POSTERS = [];
+let idx = 0;
+let timer = null;
+let isPaused = false;
+const stage = document.getElementById("stage");
+
+async function loadList() {
+  try {
+    const res = await fetch("./posters.json?t=" + Date.now());
+    if(!res.ok) throw new Error();
+    POSTERS = await res.json();
+    if(POSTERS.length) show(0);
+    else stage.innerHTML = '<div class="error">海报列表为空，请先传图</div>';
+  } catch(e) {
+    stage.innerHTML = '<div class="error">读取失败，请检查网络或刷新</div>';
+  }
+}
+
+function show(i) {
+  if(!POSTERS.length) return;
+  idx = (i + POSTERS.length) % POSTERS.length;
+  stage.innerHTML = `<img class="poster" src="${POSTERS[idx]}?t=${Date.now()}" alt="">`;
+  resetTimer();
+}
+
+function next() {
+  if(!isPaused) show(idx + 1);
+}
+
+function prev() {
+  show(idx - 1);
+}
+
+function resetTimer() {
+  clearTimeout(timer);
+  if(!isPaused && POSTERS.length > 1) {
+    timer = setTimeout(next, 10000);
+  }
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  const hint = stage.querySelector(".hint");
+  if(hint) stage.removeChild(hint);
+  
+  const div = document.createElement("div");
+  div.className = "hint" + (isPaused ? " paused" : "");
+  div.innerHTML = `<span>${idx+1}/${POSTERS.length}</span><span>·</span><span>${isPaused ? '已暂停（按确认键继续）' : '10秒自动切换'}</span>`;
+  stage.appendChild(div);
+  
+  if(!isPaused) resetTimer();
+  else clearTimeout(timer);
+}
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key;
+  if(k === "ArrowLeft" || k === "ArrowUp") { prev(); e.preventDefault(); }
+  else if(k === "ArrowRight" || k === "ArrowDown") { next(); e.preventDefault(); }
+  else if(k === "Enter" || k === " " || e.keyCode === 13) { togglePause(); e.preventDefault(); }
+});
+
+let startX = 0;
+stage.addEventListener("touchstart", (e) => startX = e.touches[0].clientX);
+stage.addEventListener("touchend", (e) => {
+  const diff = e.changedTouches[0].clientX - startX;
+  if(Math.abs(diff) < 30) { togglePause(); return; }
+  if(diff > 0) prev(); else next();
+});
+
+loadList();
+setInterval(loadList, 5 * 60 * 1000);
+</script>
+</body>
+</html>
