@@ -5,20 +5,16 @@
 <title>体彩走势图</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{
-  --bg:#ffffff;--fg:#0f172a;--mut:#475569;
-  --line:#c8d3e3;--grp:#8b9bb0;--hd:#eef2f7;--side:#f8fafc;
-  --red:#dc0000;--blue:#0044dd;--green:#15803d;--orange:#b45309;--purple:#6d28d9;
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:var(--fg);font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:#0f172a;font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
 #stage{width:100vw;height:100vh;display:flex;flex-direction:column;background:#ffffff;overflow:hidden}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 14px;background:#eef2f7;border-bottom:1.5px solid var(--grp);flex-wrap:nowrap;z-index:20;flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:5px 14px;background:#eef2f7;border-bottom:1.5px solid #8b9bb0;flex-wrap:nowrap;z-index:20;flex-shrink:0}
 #stage.hide-top .topbar{display:none}
-.btn-grp{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
-button.btn{font:inherit;font-size:15px;font-weight:700;padding:5px 14px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
+.btn-grp{display:flex;align-items:center;flex-wrap:nowrap}
+button.btn{font:inherit;font-size:15px;font-weight:700;padding:5px 14px;margin-right:8px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
+.btn-grp button.btn:last-child{margin-right:0}
 button.btn.on{background:#dc0000;border-color:#dc0000;color:#ffffff}
-button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(245,158,11,.35) !important}
+button.btn.remote-focus,button.btn:focus{outline:4px solid #f59e0b !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(245,158,11,.35) !important}
 
 .wrap{flex:1;min-height:0;padding:0;display:flex;justify-content:center;align-items:stretch}
 .card{width:100%;background:#ffffff;display:flex;flex-direction:column;min-height:0}
@@ -31,25 +27,24 @@ button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !impo
   box-shadow:inset 0 1px 0 rgba(255,255,255,0.28);
   color:#ffffff;
   text-align:center;
-  height:120px;
+  height:110px;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:4px;
   padding:4px 12px;
   flex-shrink:0;
 }
 .banner h1{
-  margin:0;
-  font-size:48px;
+  margin:0 0 4px 0;
+  font-size:44px;
   font-weight:700;
   letter-spacing:6px;
   line-height:1.1;
   text-shadow:0 2px 5px rgba(0,0,0,0.40);
 }
 .banner .sub{
-  font-size:18px;
+  font-size:16px;
   font-weight:700;
   color:#fde68a;
   letter-spacing:2px;
@@ -59,8 +54,8 @@ button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !impo
 
 .tbl-scroll{flex:1;min-height:0;overflow:hidden;background:#ffffff}
 table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;background:#ffffff}
-th,td{border:1px solid var(--line);text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
-thead th{background:var(--hd);color:#0f172a;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1.5px solid var(--grp)}
+th,td{border:1px solid #c8d3e3;text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
+thead th{background:#eef2f7;color:#0f172a;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1.5px solid #8b9bb0}
 thead tr.sub-th th{background:#f8fafc;color:#1e293b;font-weight:700;z-index:5}
 thead th.col-stat{white-space:normal;line-height:1.15}
 
@@ -80,60 +75,37 @@ tbody td.z3{background:#fffdf0}tbody tr:nth-child(even) td.z3{background:#fcf3d2
 tbody td.z4{background:#f8f5ff}tbody tr:nth-child(even) td.z4{background:#ede5ff}
 
 /* 每5期横线与分区竖线 */
-tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
-.zone-sep{border-left:1.5px solid var(--grp) !important}
+tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
+.zone-sep{border-left:1.5px solid #8b9bb0 !important}
 
 .col-is{font-weight:700;color:#0f172a}
 .col-win{font-weight:700;color:#0044dd;letter-spacing:1.5px}
 .col-kd{font-weight:700;color:#0044dd}
 .col-hw{font-weight:700;color:#dc0000}
-.num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;transform:scaleY(1.18);transform-origin:center center}
-.dlt-r,.t0{color:var(--red)}
-.dlt-b,.t1{color:var(--blue)}
-.t2{color:var(--green)}
-.t3{color:var(--orange)}
-.t4{color:var(--purple)}
+.num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;-webkit-transform:scaleY(1.18);transform:scaleY(1.18);-webkit-transform-origin:center center;transform-origin:center center}
+.dlt-r,.t0{color:#dc0000}
+.dlt-b,.t1{color:#0044dd}
+.t2{color:#15803d}
+.t3{color:#b45309}
+.t4{color:#6d28d9}
 
-/* 底部第一行：一等奖（对齐1号列） + 奖池公告（对齐30号列） */
-.info-row{
-  position:relative;
-  height:36px;
-  background:#f8fafc;
-  border-top:1.5px solid var(--grp);
-  flex-shrink:0;
-}
-.info-row .prize-part{
-  position:absolute;
-  left:5.2%;
-  top:50%;
-  transform:translateY(-50%);
-  font-size:16px;
-  color:#0f172a;
-  font-weight:700;
-  white-space:nowrap;
-}
+/* 底部第一行 */
+.info-row{position:relative;height:36px;background:#f8fafc;border-top:1.5px solid #8b9bb0;flex-shrink:0}
+.info-row .prize-part{position:absolute;left:5.2%;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);font-size:16px;color:#0f172a;font-weight:700;white-space:nowrap}
 .info-row .prize-part b{color:#dc0000}
-.info-row .pool-part{
-  position:absolute;
-  left:62%;
-  top:50%;
-  transform:translateY(-50%);
-  display:flex;
-  align-items:baseline;
-  gap:6px;
-  white-space:nowrap;
-}
-.info-row .pool-label{color:#0f172a;font-size:16px;font-weight:700}
+.info-row .pool-part{position:absolute;left:62%;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%);white-space:nowrap}
+.info-row .pool-label{color:#0f172a;font-size:16px;font-weight:700;margin-right:6px}
 .info-row .pool-amount{color:#dc0000;font-size:20px;font-weight:700}
 
 /* 底部第二行：最新开奖号码居中 */
-.bottom-row{padding:6px 12px;background:#f8fafc;border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.bottom-row .latest-part{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.bottom-row .lb-title{font-size:17px;color:#0f172a;font-weight:700}
-.bottom-row .lb-balls{display:flex;align-items:center;gap:6px}
-.ball{width:30px;height:30px;line-height:30px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
+.bottom-row{padding:6px 12px;background:#f8fafc;border-top:1px solid #8b9bb0;flex-shrink:0;text-align:center}
+.bottom-row .latest-part{display:inline-flex;align-items:center;white-space:nowrap}
+.bottom-row .lb-title{font-size:17px;color:#0f172a;font-weight:700;margin-right:8px}
+.bottom-row .lb-balls{display:inline-flex;align-items:center}
+.ball{display:inline-block;width:30px;height:30px;line-height:30px;margin-right:6px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
+.ball:last-child{margin-right:0}
 .ball-blue{background:#0044dd}.ball-red{background:#dc0000}.ball-green{background:#15803d}.ball-orange{background:#b45309}.ball-purple{background:#6d28d9}
-.empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:16px;font-weight:700}
+.empty{padding:60px 20px;text-align:center;color:#475569;font-size:16px;font-weight:700}
 
 /* 手机窄屏 */
 @media (max-width:768px){
@@ -141,8 +113,8 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   .banner{height:76px}
   .banner h1{font-size:24px}
   .banner .sub{font-size:12px}
-  .info-row{height:auto;padding:6px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
-  .info-row .prize-part,.info-row .pool-part{position:static;transform:none;font-size:13px}
+  .info-row{height:auto;padding:6px 8px;display:flex;flex-wrap:wrap;justify-content:space-between}
+  .info-row .prize-part,.info-row .pool-part{position:static;-webkit-transform:none;transform:none;font-size:13px}
   .info-row .pool-label{font-size:13px}
   .info-row .pool-amount{font-size:16px}
   .tbl-scroll{overflow-x:auto;overflow-y:auto}
@@ -152,7 +124,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   table.mobile-scroll .col-is{width:76px}
   table.mobile-scroll .col-win{width:70px}
   table.mobile-scroll .col-stat{width:34px}
-  table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;transform:none}
+  table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;-webkit-transform:none;transform:none}
 }
 </style>
 </head>
@@ -177,66 +149,87 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   </div>
 </div>
 <script>
-const CFG = {
+var CFG = {
   dlt: {name:"大乐透", title:"超级大乐透", type:"dlt"},
   pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["第一位","第二位","第三位"], max:[9,9,9]},
   pl5: {name:"排列5", title:"排列五", type:"pl5", labels:["第一位","第二位","第三位","第四位","第五位"], max:[9,9,9,9,9]},
   qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
 };
-const LIMIT = 40;
-const BLANK_ROWS = 3;
-let DATA = null;
-let CUR = localStorage.getItem("ticai_game") || "dlt";
+var LIMIT = 40;
+var BLANK_ROWS = 3;
+var DATA = null;
+var CUR = "dlt";
+try { CUR = localStorage.getItem("ticai_game") || "dlt"; } catch(e) {}
 if (!CFG[CUR]) CUR = "dlt";
 
 (function(){
-  var g = null;
-  try { g = new URLSearchParams(location.search).get("game"); } catch(e) {}
-  if (!g && location.hash) g = location.hash.replace(/^#/, "");
+  var g = "";
+  var m = location.search.match(/[?&]game=([^&]+)/);
+  if (m) g = decodeURIComponent(m[1]);
+  else if (location.hash) g = location.hash.replace(/^#/, "");
   if (g && CFG[g]) CUR = g;
 })();
 
-let ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10);
-if (![0, 90, 180, 270].includes(ROT)) ROT = 0;
+var ROT = 0;
+try { ROT = parseInt(localStorage.getItem("ticai_rot") || "0", 10); } catch(e) {}
+if (ROT !== 0 && ROT !== 90 && ROT !== 180 && ROT !== 270) ROT = 0;
+
+function pad2(n){
+  return n < 10 ? ("0" + n) : String(n);
+}
+function hasVal(arr, val){
+  for(var i = 0; i < arr.length; i++){
+    if(arr[i] === val) return true;
+  }
+  return false;
+}
 
 function getStageSize(){
-  const vw = window.innerWidth, vh = window.innerHeight;
-  const swapped = (ROT === 90 || ROT === 270);
-  const w = Math.floor((swapped ? vh : vw) / 2) * 2;
-  const h = Math.floor((swapped ? vw : vh) / 2) * 2;
-  return { w, h };
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var swapped = (ROT === 90 || ROT === 270);
+  var w = Math.floor((swapped ? vh : vw) / 2) * 2;
+  var h = Math.floor((swapped ? vw : vh) / 2) * 2;
+  return { w: w, h: h };
 }
 
 function applyRotate(){
-  const s = document.getElementById("stage");
-  const b = document.getElementById("rot");
-  const { w, h } = getStageSize();
-  s.style.width = w + "px";
-  s.style.height = h + "px";
+  var s = document.getElementById("stage");
+  var b = document.getElementById("rot");
+  var sz = getStageSize();
+  s.style.width = sz.w + "px";
+  s.style.height = sz.h + "px";
   if(ROT === 90 || ROT === 270){
     s.style.position = "fixed";
     s.style.top = "50%";
     s.style.left = "50%";
-    s.style.transform = `translate3d(-50%, -50%, 0) rotate(${ROT}deg)`;
+    var tf = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+    s.style.webkitTransform = tf;
+    s.style.transform = tf;
   } else if(ROT === 180){
     s.style.position = "fixed";
     s.style.top = "0";
     s.style.left = "0";
+    s.style.webkitTransform = "rotate(180deg)";
     s.style.transform = "rotate(180deg)";
   } else {
     s.style.position = "static";
     s.style.top = "";
     s.style.left = "";
+    s.style.webkitTransform = "none";
     s.style.transform = "none";
   }
-  b.textContent = ROT ? `旋转 ${ROT}°` : "旋转";
-  b.classList.toggle("on", ROT !== 0);
+  b.innerHTML = ROT ? ("旋转 " + ROT + "°") : "旋转";
+  b.className = ROT ? "btn on" : "btn";
 }
 
 function renderTabs(){
-  document.querySelectorAll("#gameBtns [data-game]").forEach(b => {
-    b.classList.toggle("on", b.dataset.game === CUR);
-  });
+  var btns = document.querySelectorAll("#gameBtns [data-game]");
+  for(var i = 0; i < btns.length; i++){
+    var b = btns[i];
+    var isOn = (b.getAttribute("data-game") === CUR);
+    if(isOn) b.classList.add("on");
+    else b.classList.remove("on");
+  }
 }
 
 function setGame(k){
@@ -248,319 +241,347 @@ function setGame(k){
 }
 
 function bannerHtml(title, list){
-  const first = list[0].i, last = list[list.length - 1].i;
-  return `<div class="banner"><h1>${title}</h1><div class="sub">中国体育彩票 · 第 ${first} — ${last} 期开奖号码走势图</div></div>`;
+  var first = list[0].i, last = list[list.length - 1].i;
+  return '<div class="banner"><h1>' + title + '</h1><div class="sub">中国体育彩票 · 第 ' + first + ' — ' + last + ' 期开奖号码走势图</div></div>';
 }
 
 function latestHtml(){
-  const all = DATA.games[CUR];
+  var all = DATA.games[CUR];
   if(!all || !all.length) return "";
-  const latest = all[all.length - 1];
-  let balls = "";
+  var latest = all[all.length - 1];
+  var balls = "";
+  var i, cls;
   if(CFG[CUR].type === "dlt"){
-    balls = latest.n.map((x, i) => `<span class="ball ${i < 5 ? "ball-blue" : "ball-red"}">${String(x).padStart(2,"0")}</span>`).join("");
+    for(i = 0; i < latest.n.length; i++){
+      cls = (i < 5) ? "ball-blue" : "ball-red";
+      balls += '<span class="ball ' + cls + '">' + pad2(latest.n[i]) + '</span>';
+    }
   } else {
-    const cols = ["ball-red","ball-blue","ball-green","ball-orange","ball-purple"];
-    balls = latest.n.map((x, gi) => {
-      const cls = CFG[CUR].type === "qxc" ? (gi % 2 === 0 ? "ball-red" : "ball-blue") : cols[gi % 5];
-      return `<span class="ball ${cls}">${x}</span>`;
-    }).join("");
+    var cols = ["ball-red","ball-blue","ball-green","ball-orange","ball-purple"];
+    for(i = 0; i < latest.n.length; i++){
+      cls = (CFG[CUR].type === "qxc") ? (i % 2 === 0 ? "ball-red" : "ball-blue") : cols[i % 5];
+      balls += '<span class="ball ' + cls + '">' + latest.n[i] + '</span>';
+    }
   }
-  return `<span class="latest-part"><span class="lb-title">最新开奖号码</span><span class="lb-balls">${balls}</span></span>`;
+  return '<span class="latest-part"><span class="lb-title">最新开奖号码</span><span class="lb-balls">' + balls + '</span></span>';
 }
 
 function poolHtml(){
   if(CUR !== "dlt" && CUR !== "qxc") return "";
-  const p = DATA.pools && DATA.pools[CUR];
-  if(!p || !p.amount) return `<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>`;
-  const amt = String(p.amount).split("（")[0].split("(")[0];
-  return `<span class="pool-part"><span class="pool-label">奖池公告</span><b class="pool-amount">${amt}</b></span>`;
+  var p = DATA.pools && DATA.pools[CUR];
+  if(!p || !p.amount) return '<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>';
+  var amt = String(p.amount).split("（")[0].split("(")[0];
+  return '<span class="pool-part"><span class="pool-label">奖池公告</span><b class="pool-amount">' + amt + '</b></span>';
 }
 
 function prizeHtml(){
   if(CUR !== "dlt") return "";
-  const all = DATA.games[CUR];
+  var all = DATA.games[CUR];
   if(!all || !all.length) return "";
-  const latest = all[all.length - 1];
-  const pz = DATA.prizes && DATA.prizes.dlt;
+  var latest = all[all.length - 1];
+  var pz = DATA.prizes && DATA.prizes.dlt;
   if(!pz || String(pz.issue) !== String(latest.i)) return "";
   if(pz.first == null || pz.first_add == null) return "";
-  return `<span class="prize-part">第${latest.i}期开奖：一等奖 <b>${pz.first}注</b>，追加 <b>${pz.first_add}注</b></span>`;
+  return '<span class="prize-part">第' + latest.i + '期开奖：一等奖 <b>' + pz.first + '注</b>，追加 <b>' + pz.first_add + '注</b></span>';
 }
 
 function bottomHtml(){
-  const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
+  var pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
   if(!pool && !prize && !latest) return "";
-  const infoRow = (prize || pool) ? `<div class="info-row">${prize}${pool}</div>` : "";
-  const latestRow = latest ? `<div class="bottom-row">${latest}</div>` : "";
-  return `${infoRow}${latestRow}`;
+  var infoRow = (prize || pool) ? ('<div class="info-row">' + prize + pool + '</div>') : "";
+  var latestRow = latest ? ('<div class="bottom-row">' + latest + '</div>') : "";
+  return infoRow + latestRow;
 }
 
 function fitTVLayout(){
-  const card = document.getElementById("card");
-  const scroll = card.querySelector(".tbl-scroll");
-  const tbl = card.querySelector("table");
+  var card = document.getElementById("card");
+  var scroll = card.querySelector(".tbl-scroll");
+  var tbl = card.querySelector("table");
   if(!scroll || !tbl) return;
 
-  const { w: stageW, h: stageH } = getStageSize();
-  const isPhone = (Math.min(window.innerWidth, window.innerHeight) <= 768 && ROT === 0);
+  var sz = getStageSize();
+  var stageW = sz.w, stageH = sz.h;
+  var isPhone = (Math.min(window.innerWidth, window.innerHeight) <= 768 && ROT === 0);
   if(isPhone){
     tbl.classList.add("mobile-scroll");
     return;
   }
   tbl.classList.remove("mobile-scroll");
 
-  const isDlt = (CUR === "dlt");
-  const isPl3 = (CUR === "pl3");
-  const isPl5 = (CUR === "pl5");
-  const isQxc = (CUR === "qxc");
-  const numCols = isDlt ? 47 : (isPl3 ? 40 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0));
+  var isDlt = (CUR === "dlt");
+  var isPl3 = (CUR === "pl3");
+  var isPl5 = (CUR === "pl5");
+  var isQxc = (CUR === "qxc");
+  var numCols = 0;
+  var i;
+  if(isDlt) numCols = 47;
+  else if(isPl3) numCols = 40;
+  else {
+    for(i = 0; i < CFG[CUR].max.length; i++) numCols += CFG[CUR].max[i] + 1;
+  }
 
-  let isRatio = 0.050, winRatio = 0, statRatio = 0;
+  var isRatio = 0.050, winRatio = 0, statRatio = 0;
   if(isQxc) isRatio = 0.046;
   else if(isPl3){ isRatio = 0.062; winRatio = 0.072; }
   else if(isPl5){ isRatio = 0.054; statRatio = 0.028; }
 
-  const tblW = scroll.clientWidth || stageW;
-  const issueW = Math.max(46, Math.round(tblW * isRatio));
-  const winW = winRatio ? Math.max(54, Math.round(tblW * winRatio)) : 0;
-  const statW = statRatio ? Math.max(24, Math.round(tblW * statRatio)) : 0;
-  const cellW = (tblW - issueW - winW - statW * 2) / numCols;
+  var tblW = scroll.clientWidth || stageW;
+  var issueW = Math.max(46, Math.round(tblW * isRatio));
+  var winW = winRatio ? Math.max(54, Math.round(tblW * winRatio)) : 0;
+  var statW = statRatio ? Math.max(24, Math.round(tblW * statRatio)) : 0;
+  var cellW = (tblW - issueW - winW - statW * 2) / numCols;
 
-  const colIs = tbl.querySelector("col.c-is");
-  const colWin = tbl.querySelector("col.c-win");
+  var colIs = tbl.querySelector("col.c-is");
+  var colWin = tbl.querySelector("col.c-win");
   if(colIs) colIs.style.width = issueW + "px";
   if(colWin) colWin.style.width = winW + "px";
-  tbl.querySelectorAll("col.c-stat").forEach(c => { c.style.width = statW + "px"; });
-  tbl.querySelectorAll("col.c-num").forEach(c => { c.style.width = cellW.toFixed(2) + "px"; });
+  var cStats = tbl.querySelectorAll("col.c-stat");
+  for(i = 0; i < cStats.length; i++) cStats[i].style.width = statW + "px";
+  var cNums = tbl.querySelectorAll("col.c-num");
+  for(i = 0; i < cNums.length; i++) cNums[i].style.width = cellW.toFixed(2) + "px";
 
-  const bannerEl = card.querySelector(".banner");
+  var bannerEl = card.querySelector(".banner");
   if(bannerEl){
-    const bh = Math.max(80, Math.min(148, Math.round(stageH * 0.072)));
+    var bh = Math.max(76, Math.min(148, Math.round(stageH * 0.072)));
     bannerEl.style.height = bh + "px";
-    const h1 = bannerEl.querySelector("h1");
-    const sub = bannerEl.querySelector(".sub");
-    if(h1) h1.style.fontSize = Math.round(Math.max(26, Math.min(62, bh * 0.44))) + "px";
+    var h1 = bannerEl.querySelector("h1");
+    var sub = bannerEl.querySelector(".sub");
+    if(h1) h1.style.fontSize = Math.round(Math.max(24, Math.min(62, bh * 0.44))) + "px";
     if(sub) sub.style.fontSize = Math.round(Math.max(12, Math.min(24, bh * 0.16))) + "px";
   }
 
-  const wrapH = scroll.clientHeight;
-  const head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.026)));
-  const head2H = Math.max(22, Math.min(34, Math.round(wrapH * 0.024)));
+  var wrapH = scroll.clientHeight;
+  var head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.026)));
+  var head2H = Math.max(22, Math.min(34, Math.round(wrapH * 0.024)));
 
-  const tr1Th = tbl.querySelectorAll("thead tr:first-child th");
-  const tr2Th = tbl.querySelectorAll("thead tr.sub-th th");
-  tr1Th.forEach(th => { th.style.height = head1H + "px"; });
-  tr2Th.forEach(th => {
-    th.style.height = head2H + "px";
-    th.style.top = head1H + "px";
-  });
+  var tr1Th = tbl.querySelectorAll("thead tr:first-child th");
+  var tr2Th = tbl.querySelectorAll("thead tr.sub-th th");
+  for(i = 0; i < tr1Th.length; i++) tr1Th[i].style.height = head1H + "px";
+  for(i = 0; i < tr2Th.length; i++){
+    tr2Th[i].style.height = head2H + "px";
+    tr2Th[i].style.top = head1H + "px";
+  }
 
-  const bodyRows = tbl.querySelectorAll("tbody tr");
-  const totalRows = bodyRows.length || 1;
-  const availH = Math.max(180, wrapH - head1H - head2H - 1);
+  var bodyRows = tbl.querySelectorAll("tbody tr");
+  var totalRows = bodyRows.length || 1;
+  var availH = Math.max(180, wrapH - head1H - head2H - 1);
 
-  const baseRowH = Math.max(16, Math.floor(availH / totalRows));
-  const remPx = Math.max(0, availH - baseRowH * totalRows);
+  var baseRowH = Math.max(16, Math.floor(availH / totalRows));
+  var remPx = Math.max(0, availH - baseRowH * totalRows);
 
-  const font1 = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.85 : 0.90), baseRowH * 0.66, 32)));
-  const font2 = Math.round(Math.max(10, Math.min(cellW * (isQxc ? 0.72 : 0.82), baseRowH * 0.62, 28)));
-  const subFont1 = Math.round(Math.max(10, Math.min(cellW * 0.78, head2H * 0.64, 19)));
-  const subFont2 = Math.round(Math.max(9, Math.min(cellW * 0.68, head2H * 0.60, 17)));
-  const mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
-  const sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
-  const winFont = winW ? Math.round(Math.max(11, Math.min(winW * 0.24, baseRowH * 0.56, 22))) : 0;
-  const statThFont = statW ? Math.round(Math.max(10, Math.min(statW * 0.44, 16))) : 0;
-  const statTdFont = statW ? Math.round(Math.max(12, Math.min(statW * 0.56, baseRowH * 0.60, 22))) : 0;
+  var font1 = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.85 : 0.90), baseRowH * 0.66, 32)));
+  var font2 = Math.round(Math.max(10, Math.min(cellW * (isQxc ? 0.72 : 0.82), baseRowH * 0.62, 28)));
+  var subFont1 = Math.round(Math.max(10, Math.min(cellW * 0.78, head2H * 0.64, 19)));
+  var subFont2 = Math.round(Math.max(9, Math.min(cellW * 0.68, head2H * 0.60, 17)));
+  var mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
+  var sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
+  var winFont = winW ? Math.round(Math.max(11, Math.min(winW * 0.24, baseRowH * 0.56, 22))) : 0;
+  var statThFont = statW ? Math.round(Math.max(10, Math.min(statW * 0.44, 16))) : 0;
+  var statTdFont = statW ? Math.round(Math.max(12, Math.min(statW * 0.56, baseRowH * 0.60, 22))) : 0;
 
-  tr1Th.forEach(th => {
-    th.style.fontSize = (th.classList.contains("col-stat") ? statThFont : mainFont) + "px";
-  });
-  tr2Th.forEach(th => {
-    const is2 = th.textContent.length >= 2;
-    th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
-    if(is2 && cellW < 22) th.style.letterSpacing = "-0.6px";
-  });
+  for(i = 0; i < tr1Th.length; i++){
+    tr1Th[i].style.fontSize = (tr1Th[i].classList.contains("col-stat") ? statThFont : mainFont) + "px";
+  }
+  for(i = 0; i < tr2Th.length; i++){
+    var is2 = tr2Th[i].textContent.length >= 2;
+    tr2Th[i].style.fontSize = (is2 ? subFont2 : subFont1) + "px";
+    if(is2 && cellW < 22) tr2Th[i].style.letterSpacing = "-0.6px";
+  }
 
-  bodyRows.forEach((tr, idx) => {
-    const rh = baseRowH + (idx < remPx ? 1 : 0);
-    tr.style.height = rh + "px";
-    const isTd = tr.querySelector(".col-is");
+  for(var idx = 0; idx < bodyRows.length; idx++){
+    var tr = bodyRows[idx];
+    tr.style.height = (baseRowH + (idx < remPx ? 1 : 0)) + "px";
+    var isTd = tr.querySelector(".col-is");
     if(isTd) isTd.style.fontSize = sideFont + "px";
-    const winTd = tr.querySelector(".col-win");
+    var winTd = tr.querySelector(".col-win");
     if(winTd) winTd.style.fontSize = winFont + "px";
-    tr.querySelectorAll(".col-stat").forEach(td => { td.style.fontSize = statTdFont + "px"; });
-    tr.querySelectorAll(".num, .dlt-r, .dlt-b").forEach(sp => {
-      const is2 = sp.textContent.length >= 2;
-      sp.style.fontSize = (is2 ? font2 : font1) + "px";
-      if(is2 && cellW < 22) sp.style.letterSpacing = "-0.6px";
-    });
-  });
+    var sTds = tr.querySelectorAll(".col-stat");
+    for(var j = 0; j < sTds.length; j++) sTds[j].style.fontSize = statTdFont + "px";
+    var sps = tr.querySelectorAll(".num, .dlt-r, .dlt-b");
+    for(j = 0; j < sps.length; j++){
+      var sp = sps[j];
+      var sp2 = sp.textContent.length >= 2;
+      sp.style.fontSize = (sp2 ? font2 : font1) + "px";
+      if(sp2 && cellW < 22) sp.style.letterSpacing = "-0.6px";
+    }
+  }
 
   scroll.scrollTop = 0;
 }
 
 function render(){
-  const card = document.getElementById("card");
+  var card = document.getElementById("card");
   card.className = "card game-" + CUR;
   if(!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length){
-    card.innerHTML = `<div class="empty">暂无 ${CFG[CUR].name} 数据</div>`;
+    card.innerHTML = '<div class="empty">暂无 ' + CFG[CUR].name + ' 数据</div>';
     return;
   }
-  const list = DATA.games[CUR].slice(-LIMIT);
+  var all = DATA.games[CUR];
+  var list = all.slice(Math.max(0, all.length - LIMIT));
+  var h = "", i, b, idx, g5, v, g, r;
 
   if(CFG[CUR].type === "dlt"){
-    let h = `${bannerHtml(CFG[CUR].title, list)}
-      <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
-    for(let i=0;i<47;i++) h += `<col class="c-num">`;
-    h += `</colgroup><thead><tr>
-        <th rowspan="2" class="col-is">期号</th>
-        <th colspan="35" class="zone-sep zh0 t0">前区号码分布</th>
-        <th colspan="12" class="zone-sep zh1 t1">后区号码分布</th>
-      </tr><tr class="sub-th">`;
-    for(let i=1;i<=35;i++) h += `<th class="zs0 ${i===1?'zone-sep':''}">${i}</th>`;
-    for(let i=1;i<=12;i++) h += `<th class="zs1 ${i===1?'zone-sep':''}">${i}</th>`;
-    h += `</tr></thead><tbody>`;
-    list.forEach((r, idx) => {
-      const front = new Set(r.n.slice(0,5)), back = new Set(r.n.slice(5,7));
-      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
-      const c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
-      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>`;
-      for(let i=1;i<=35;i++){
-        h += `<td class="z0 ${i===1?'zone-sep':''}">${front.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+    h = bannerHtml(CFG[CUR].title, list) + '<div class="tbl-scroll"><table><colgroup><col class="c-is">';
+    for(i = 0; i < 47; i++) h += '<col class="c-num">';
+    h += '</colgroup><thead><tr>' +
+      '<th rowspan="2" class="col-is">期号</th>' +
+      '<th colspan="35" class="zone-sep zh0 t0">前区号码分布</th>' +
+      '<th colspan="12" class="zone-sep zh1 t1">后区号码分布</th>' +
+      '</tr><tr class="sub-th">';
+    for(i = 1; i <= 35; i++) h += '<th class="zs0 ' + (i === 1 ? 'zone-sep' : '') + '">' + i + '</th>';
+    for(i = 1; i <= 12; i++) h += '<th class="zs1 ' + (i === 1 ? 'zone-sep' : '') + '">' + i + '</th>';
+    h += '</tr></thead><tbody>';
+
+    for(idx = 0; idx < list.length; idx++){
+      r = list[idx];
+      var front = r.n.slice(0, 5), back = r.n.slice(5, 7);
+      g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      var c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
+      h += '<tr class="' + g5 + '"><td class="col-is side">' + r.i + '</td>';
+      for(i = 1; i <= 35; i++){
+        h += '<td class="z0 ' + (i === 1 ? 'zone-sep' : '') + '">' + (hasVal(front, i) ? ('<span class="' + c + '">' + i + '</span>') : "") + '</td>';
       }
-      for(let i=1;i<=12;i++){
-        h += `<td class="z1 ${i===1?'zone-sep':''}">${back.has(i)?`<span class="${c}">${i}</span>`:""}</td>`;
+      for(i = 1; i <= 12; i++){
+        h += '<td class="z1 ' + (i === 1 ? 'zone-sep' : '') + '">' + (hasVal(back, i) ? ('<span class="' + c + '">' + i + '</span>') : "") + '</td>';
       }
-      h += `</tr>`;
-    });
-    for(let b=0;b<BLANK_ROWS;b++){
-      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
-      h += `<tr class="${g5}"><td class="col-is side"></td>`;
-      for(let i=1;i<=35;i++) h += `<td class="z0 ${i===1?'zone-sep':''}"></td>`;
-      for(let i=1;i<=12;i++) h += `<td class="z1 ${i===1?'zone-sep':''}"></td>`;
-      h += `</tr>`;
+      h += '</tr>';
     }
-    h += `</tbody></table></div>${bottomHtml()}`;
+    for(b = 0; b < BLANK_ROWS; b++){
+      g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += '<tr class="' + g5 + '"><td class="col-is side"></td>';
+      for(i = 1; i <= 35; i++) h += '<td class="z0 ' + (i === 1 ? 'zone-sep' : '') + '"></td>';
+      for(i = 1; i <= 12; i++) h += '<td class="z1 ' + (i === 1 ? 'zone-sep' : '') + '"></td>';
+      h += '</tr>';
+    }
+    h += '</tbody></table></div>' + bottomHtml();
     card.innerHTML = h;
   } else if(CFG[CUR].type === "pl3"){
-    const cfg = CFG[CUR];
-    let h = `${bannerHtml(cfg.title, list)}
-      <div class="tbl-scroll"><table><colgroup><col class="c-is"><col class="c-win">`;
-    for(let i=0;i<40;i++) h += `<col class="c-num">`;
-    h += `</colgroup><thead><tr>
-        <th rowspan="2" class="col-is">期号</th>
-        <th rowspan="2" class="col-win zone-sep">开奖号</th>
-        <th colspan="10" class="zone-sep zh0 t0">第一位</th>
-        <th colspan="10" class="zone-sep zh1 t1">第二位</th>
-        <th colspan="10" class="zone-sep zh2 t2">第三位</th>
-        <th colspan="10" class="zone-sep zh3 t3">组选分布</th>
-      </tr><tr class="sub-th">`;
-    for(let g=0;g<4;g++){
-      for(let v=0;v<=9;v++){
-        h += `<th class="zs${g} ${v===0?'zone-sep':''}">${v}</th>`;
+    var cfg3 = CFG[CUR];
+    h = bannerHtml(cfg3.title, list) + '<div class="tbl-scroll"><table><colgroup><col class="c-is"><col class="c-win">';
+    for(i = 0; i < 40; i++) h += '<col class="c-num">';
+    h += '</colgroup><thead><tr>' +
+      '<th rowspan="2" class="col-is">期号</th>' +
+      '<th rowspan="2" class="col-win zone-sep">开奖号</th>' +
+      '<th colspan="10" class="zone-sep zh0 t0">第一位</th>' +
+      '<th colspan="10" class="zone-sep zh1 t1">第二位</th>' +
+      '<th colspan="10" class="zone-sep zh2 t2">第三位</th>' +
+      '<th colspan="10" class="zone-sep zh3 t3">组选分布</th>' +
+      '</tr><tr class="sub-th">';
+    for(g = 0; g < 4; g++){
+      for(v = 0; v <= 9; v++){
+        h += '<th class="zs' + g + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + v + '</th>';
       }
     }
-    h += `</tr></thead><tbody>`;
-    list.forEach((r, idx) => {
-      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
-      const cnt = {};
-      r.n.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
-      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-win side zone-sep">${r.n.join(" ")}</td>`;
-      const posCls = ["t0", "t1", "t2"];
-      r.n.forEach((num, gi) => {
-        for(let v=0;v<=9;v++){
-          h += `<td class="z${gi} ${v===0?'zone-sep':''}">${v===num?`<span class="num ${posCls[gi]}">${v}</span>`:""}</td>`;
-        }
-      });
-      for(let v=0;v<=9;v++){
-        const c = cnt[v] ? (cnt[v] > 1 ? "t0" : "t1") : "";
-        h += `<td class="z3 ${v===0?'zone-sep':''}">${cnt[v]?`<span class="num ${c}">${v}</span>`:""}</td>`;
+    h += '</tr></thead><tbody>';
+    var posCls3 = ["t0", "t1", "t2"];
+    for(idx = 0; idx < list.length; idx++){
+      r = list[idx];
+      g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      var cnt = {};
+      for(i = 0; i < r.n.length; i++){
+        cnt[r.n[i]] = (cnt[r.n[i]] || 0) + 1;
       }
-      h += `</tr>`;
-    });
-    for(let b=0;b<BLANK_ROWS;b++){
-      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
-      h += `<tr class="${g5}"><td class="col-is side"></td><td class="col-win side zone-sep"></td>`;
-      for(let g=0;g<4;g++){
-        for(let v=0;v<=9;v++){
-          h += `<td class="z${g} ${v===0?'zone-sep':''}"></td>`;
+      h += '<tr class="' + g5 + '"><td class="col-is side">' + r.i + '</td><td class="col-win side zone-sep">' + r.n.join(" ") + '</td>';
+      for(var gi = 0; gi < 3; gi++){
+        for(v = 0; v <= 9; v++){
+          h += '<td class="z' + gi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + (v === r.n[gi] ? ('<span class="num ' + posCls3[gi] + '">' + v + '</span>') : "") + '</td>';
         }
       }
-      h += `</tr>`;
+      for(v = 0; v <= 9; v++){
+        var cc = cnt[v] ? (cnt[v] > 1 ? "t0" : "t1") : "";
+        h += '<td class="z3 ' + (v === 0 ? 'zone-sep' : '') + '">' + (cnt[v] ? ('<span class="num ' + cc + '">' + v + '</span>') : "") + '</td>';
+      }
+      h += '</tr>';
     }
-    h += `</tbody></table></div>${bottomHtml()}`;
+    for(b = 0; b < BLANK_ROWS; b++){
+      g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += '<tr class="' + g5 + '"><td class="col-is side"></td><td class="col-win side zone-sep"></td>';
+      for(g = 0; g < 4; g++){
+        for(v = 0; v <= 9; v++){
+          h += '<td class="z' + g + ' ' + (v === 0 ? 'zone-sep' : '') + '"></td>';
+        }
+      }
+      h += '</tr>';
+    }
+    h += '</tbody></table></div>' + bottomHtml();
     card.innerHTML = h;
   } else {
-    const cfg = CFG[CUR];
-    const isPl5 = (cfg.type === "pl5");
-    const isQxc = (cfg.type === "qxc");
-    const totalNumCols = cfg.max.reduce((s, m) => s + m + 1, 0);
-    let h = `${bannerHtml(cfg.title, list)}
-      <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
-    for(let i=0;i<totalNumCols;i++) h += `<col class="c-num">`;
-    if(isPl5) h += `<col class="c-stat"><col class="c-stat">`;
-    h += `</colgroup><thead><tr>
-        <th rowspan="2" class="col-is">期号</th>`;
-    cfg.labels.forEach((lb, gi) => {
-      const zi = isQxc ? (gi % 2) : (gi % 5);
-      const cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
-      h += `<th colspan="${cfg.max[gi]+1}" class="zone-sep zh${zi} ${cls}">${lb}</th>`;
-    });
+    var cfg = CFG[CUR];
+    var isPl5 = (cfg.type === "pl5");
+    var isQxc = (cfg.type === "qxc");
+    var totalNumCols = 0;
+    for(i = 0; i < cfg.max.length; i++) totalNumCols += cfg.max[i] + 1;
+    h = bannerHtml(cfg.title, list) + '<div class="tbl-scroll"><table><colgroup><col class="c-is">';
+    for(i = 0; i < totalNumCols; i++) h += '<col class="c-num">';
+    if(isPl5) h += '<col class="c-stat"><col class="c-stat">';
+    h += '</colgroup><thead><tr><th rowspan="2" class="col-is">期号</th>';
+    for(var gi2 = 0; gi2 < cfg.labels.length; gi2++){
+      var zi2 = isQxc ? (gi2 % 2) : (gi2 % 5);
+      var cls2 = isQxc ? ("t" + (gi2 % 2)) : ("t" + (gi2 % 5));
+      h += '<th colspan="' + (cfg.max[gi2] + 1) + '" class="zone-sep zh' + zi2 + ' ' + cls2 + '">' + cfg.labels[gi2] + '</th>';
+    }
     if(isPl5){
-      h += `<th rowspan="2" class="col-stat zone-sep">跨<br>度</th><th rowspan="2" class="col-stat">和<br>尾</th>`;
+      h += '<th rowspan="2" class="col-stat zone-sep">跨<br>度</th><th rowspan="2" class="col-stat">和<br>尾</th>';
     }
-    h += `</tr><tr class="sub-th">`;
-    cfg.max.forEach((mx, gi) => {
-      const zi = isQxc ? (gi % 2) : (gi % 5);
-      for(let v=0;v<=mx;v++){
-        h += `<th class="zs${zi} ${v===0?'zone-sep':''}">${v}</th>`;
+    h += '</tr><tr class="sub-th">';
+    for(gi2 = 0; gi2 < cfg.max.length; gi2++){
+      zi2 = isQxc ? (gi2 % 2) : (gi2 % 5);
+      for(v = 0; v <= cfg.max[gi2]; v++){
+        h += '<th class="zs' + zi2 + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + v + '</th>';
       }
-    });
-    h += `</tr></thead><tbody>`;
-    list.forEach((r, idx) => {
-      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
-      const qxcNum = (idx % 2 === 0) ? "t1" : "t0";
-      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td>`;
-      r.n.forEach((num, gi) => {
-        const zi = isQxc ? (gi % 2) : (gi % 5);
-        const nc = isQxc ? qxcNum : ("t" + (gi % 5));
-        for(let v=0;v<=cfg.max[gi];v++){
-          const bd = `z${zi}` + (v===0?" zone-sep":"");
-          h += `<td class="${bd}">${v===num?`<span class="num ${nc}">${v}</span>`:""}</td>`;
+    }
+    h += '</tr></thead><tbody>';
+    for(idx = 0; idx < list.length; idx++){
+      r = list[idx];
+      g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      var qxcNum = (idx % 2 === 0) ? "t1" : "t0";
+      h += '<tr class="' + g5 + '"><td class="col-is side">' + r.i + '</td>';
+      for(gi2 = 0; gi2 < r.n.length; gi2++){
+        zi2 = isQxc ? (gi2 % 2) : (gi2 % 5);
+        var nc = isQxc ? qxcNum : ("t" + (gi2 % 5));
+        for(v = 0; v <= cfg.max[gi2]; v++){
+          var bd = "z" + zi2 + (v === 0 ? " zone-sep" : "");
+          h += '<td class="' + bd + '">' + (v === r.n[gi2] ? ('<span class="num ' + nc + '">' + v + '</span>') : "") + '</td>';
         }
-      });
+      }
       if(isPl5){
-        const kd = Math.max(...r.n) - Math.min(...r.n);
-        const hw = r.n.reduce((a, b) => a + b, 0) % 10;
-        h += `<td class="col-stat col-kd side zone-sep">${kd}</td><td class="col-stat col-hw side">${hw}</td>`;
-      }
-      h += `</tr>`;
-    });
-    for(let b=0;b<BLANK_ROWS;b++){
-      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
-      h += `<tr class="${g5}"><td class="col-is side"></td>`;
-      cfg.max.forEach((mx, gi) => {
-        const zi = isQxc ? (gi % 2) : (gi % 5);
-        for(let v=0;v<=mx;v++){
-          h += `<td class="z${zi} ${v===0?'zone-sep':''}"></td>`;
+        var mn = 9, mxn = 0, sm = 0;
+        for(i = 0; i < r.n.length; i++){
+          if(r.n[i] < mn) mn = r.n[i];
+          if(r.n[i] > mxn) mxn = r.n[i];
+          sm += r.n[i];
         }
-      });
-      if(isPl5) h += `<td class="col-stat side zone-sep"></td><td class="col-stat side"></td>`;
-      h += `</tr>`;
+        h += '<td class="col-stat col-kd side zone-sep">' + (mxn - mn) + '</td><td class="col-stat col-hw side">' + (sm % 10) + '</td>';
+      }
+      h += '</tr>';
     }
-    h += `</tbody></table></div>${bottomHtml()}`;
+    for(b = 0; b < BLANK_ROWS; b++){
+      g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += '<tr class="' + g5 + '"><td class="col-is side"></td>';
+      for(gi2 = 0; gi2 < cfg.max.length; gi2++){
+        zi2 = isQxc ? (gi2 % 2) : (gi2 % 5);
+        for(v = 0; v <= cfg.max[gi2]; v++){
+          h += '<td class="z' + zi2 + ' ' + (v === 0 ? 'zone-sep' : '') + '"></td>';
+        }
+      }
+      if(isPl5) h += '<td class="col-stat side zone-sep"></td><td class="col-stat side"></td>';
+      h += '</tr>';
+    }
+    h += '</tbody></table></div>' + bottomHtml();
     card.innerHTML = h;
   }
 
-  requestAnimationFrame(fitTVLayout);
+  setTimeout(fitTVLayout, 20);
 }
 
-document.getElementById("gameBtns").addEventListener("click", e => {
-  const b = e.target.closest("[data-game]");
-  if(b) setGame(b.dataset.game);
-});
-document.getElementById("rot").onclick = () => {
+var gameBtnList = document.querySelectorAll("#gameBtns [data-game]");
+for(var gbIdx = 0; gbIdx < gameBtnList.length; gbIdx++){
+  (function(btn){
+    btn.onclick = function(){ setGame(btn.getAttribute("data-game")); };
+  })(gameBtnList[gbIdx]);
+}
+
+document.getElementById("rot").onclick = function(){
   ROT = (ROT + 90) % 360;
   try { localStorage.setItem("ticai_rot", String(ROT)); } catch(e) {}
   applyRotate();
@@ -575,45 +596,52 @@ function hideTop(){
   document.getElementById("stage").classList.add("hide-top");
   setTimeout(fitTVLayout, 30);
 }
-document.getElementById("fs").onclick = () => {
-  const st = document.getElementById("stage");
+document.getElementById("fs").onclick = function(){
+  var st = document.getElementById("stage");
   if(!st.classList.contains("hide-top")){
-    document.documentElement.requestFullscreen?.().catch(() => {});
+    try { if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch(e) {}
     hideTop();
   } else {
-    document.exitFullscreen?.().catch(() => {});
+    try { if(document.exitFullscreen) document.exitFullscreen(); } catch(e) {}
     showTop();
   }
 };
 
-// 电视遥控器导航
-const NAV_ELS = Array.from(document.querySelectorAll("#topbar button.btn"));
-let navIdx = 0;
+var NAV_ELS = document.querySelectorAll("#topbar button.btn");
+var navIdx = 0;
 function setNavFocus(i){
   navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
-  NAV_ELS.forEach((el, j) => el.classList.toggle("remote-focus", j === navIdx));
-  NAV_ELS[navIdx].focus({preventScroll:true});
+  for(var j = 0; j < NAV_ELS.length; j++){
+    if(j === navIdx) NAV_ELS[j].classList.add("remote-focus");
+    else NAV_ELS[j].classList.remove("remote-focus");
+  }
+  try { NAV_ELS[navIdx].focus(); } catch(e) {}
 }
-NAV_ELS.forEach((el, i) => {
-  el.addEventListener("focusin", () => {
-    navIdx = i;
-    NAV_ELS.forEach((e, j) => e.classList.toggle("remote-focus", j === i));
-  });
-});
+for(var ni = 0; ni < NAV_ELS.length; ni++){
+  (function(idx){
+    NAV_ELS[idx].addEventListener("focus", function(){
+      navIdx = idx;
+      for(var j = 0; j < NAV_ELS.length; j++){
+        if(j === idx) NAV_ELS[j].classList.add("remote-focus");
+        else NAV_ELS[j].classList.remove("remote-focus");
+      }
+    });
+  })(ni);
+}
 
-document.addEventListener("keydown", (e) => {
-  const k = e.key || "";
-  const code = e.keyCode || e.which || 0;
-  const isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
-  const isSpace = (k === " " || k === "Spacebar" || code === 32);
-  const isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
-  const isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
-  const isRight = (k === "ArrowRight" || code === 39 || code === 22);
-  const isUp = (k === "ArrowUp" || code === 38 || code === 19);
-  const isDown = (k === "ArrowDown" || code === 40 || code === 20);
+document.addEventListener("keydown", function(e){
+  var k = e.key || "";
+  var code = e.keyCode || e.which || 0;
+  var isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
+  var isSpace = (k === " " || k === "Spacebar" || code === 32);
+  var isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
+  var isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
+  var isRight = (k === "ArrowRight" || code === 39 || code === 22);
+  var isUp = (k === "ArrowUp" || code === 38 || code === 19);
+  var isDown = (k === "ArrowDown" || code === 40 || code === 20);
   if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
 
-  const st = document.getElementById("stage");
+  var st = document.getElementById("stage");
   if(st.classList.contains("hide-top")){
     showTop();
     setNavFocus(navIdx);
@@ -622,7 +650,7 @@ document.addEventListener("keydown", (e) => {
   }
 
   if(isBack){
-    document.exitFullscreen?.().catch(() => {});
+    try { if(document.exitFullscreen) document.exitFullscreen(); } catch(err) {}
     return;
   }
   if(isLeft || isUp){ setNavFocus(navIdx - 1); e.preventDefault(); }
@@ -633,25 +661,36 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-let rTimer = null;
-window.addEventListener("resize", () => {
+var rTimer = null;
+window.addEventListener("resize", function(){
   applyRotate();
   clearTimeout(rTimer);
   rTimer = setTimeout(fitTVLayout, 80);
 });
 
-async function load(){
-  try {
-    const res = await fetch("./data.json?t=" + Date.now(), {cache:"no-store"});
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    DATA = await res.json();
-    renderTabs();
-    render();
-  } catch(e) {
-    if(!DATA){
-      document.getElementById("card").innerHTML = `<div class="empty">加载数据失败，请刷新重试</div>`;
+function load(){
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "./data.json?t=" + new Date().getTime(), true);
+  xhr.timeout = 15000;
+  xhr.onreadystatechange = function(){
+    if(xhr.readyState === 4){
+      if(xhr.status >= 200 && xhr.status < 300){
+        try {
+          DATA = JSON.parse(xhr.responseText);
+          renderTabs();
+          render();
+        } catch(e) {
+          if(!DATA) document.getElementById("card").innerHTML = '<div class="empty">数据解析失败，请刷新重试</div>';
+        }
+      } else if(!DATA){
+        document.getElementById("card").innerHTML = '<div class="empty">加载数据失败（网络异常），请检查电视 Wi-Fi</div>';
+      }
     }
-  }
+  };
+  xhr.onerror = xhr.ontimeout = function(){
+    if(!DATA) document.getElementById("card").innerHTML = '<div class="empty">网络连接超时，请检查电视 Wi-Fi</div>';
+  };
+  xhr.send();
 }
 
 applyRotate();
