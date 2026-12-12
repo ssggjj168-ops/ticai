@@ -162,7 +162,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 <script>
 const CFG = {
   dlt: {name:"大乐透", title:"超级大乐透", type:"dlt", limit:40},
-  pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["百位","十位","个位"], max:[9,9,9], limit:40},
+  pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["第一位","第二位","第三位"], max:[9,9,9], limit:40},
   pl5: {name:"排列5", title:"排列五", type:"pl5", labels:["第一位","第二位","第三位","第四位","第五位"], max:[9,9,9,9,9], limit:40},
   qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14], limit:30}
 };
@@ -435,7 +435,7 @@ function fitTVLayout(){
   tr2Th.forEach(th => {
     const is2 = th.textContent.length >= 2;
     th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
-    th.style.letterSpacing = is2 ? (isQxc ? "-0.5px" : "-0.5px") : "";
+    th.style.letterSpacing = is2 ? "-0.5px" : "";
   });
 
   bodyRows.forEach((tr, idx) => {
@@ -506,9 +506,9 @@ function render(){
     h += `</colgroup><thead><tr>
         <th rowspan="2" class="col-is">期号</th>
         <th rowspan="2" class="zone-sep zh-win">开奖号</th>
-        <th colspan="10" class="zone-sep zh0 t0">百位</th>
-        <th colspan="10" class="zone-sep zh1 t1">十位</th>
-        <th colspan="10" class="zone-sep zh2 t2">个位</th>
+        <th colspan="10" class="zone-sep zh0 t0">第一位</th>
+        <th colspan="10" class="zone-sep zh1 t1">第二位</th>
+        <th colspan="10" class="zone-sep zh2 t2">第三位</th>
         <th colspan="10" class="zone-sep zh3 t3">组选分布</th>
       </tr><tr class="sub-th">`;
     for(let zi=0;zi<4;zi++){
