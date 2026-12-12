@@ -9,24 +9,28 @@
     html, body {
       width: 100%;
       height: 100%;
+      overflow: hidden;
       background: #0f172a;
       color: #ffffff;
       font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
+    }
+    #stage {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
       -webkit-box-pack: center;
       -webkit-flex-pack: center;
       justify-content: center;
       -webkit-box-align: center;
       -webkit-flex-align: center;
       align-items: center;
+      padding: 24px;
     }
     .box {
-      display: none;
       text-align: center;
-      padding: 24px;
-      max-width: 92%;
+      width: 100%;
+      max-width: 520px;
     }
     .title {
       font-size: 32px;
@@ -35,39 +39,50 @@
       letter-spacing: 2px;
     }
     .desc {
-      font-size: 16px;
+      font-size: 15px;
       color: #cbd5e1;
-      margin-bottom: 32px;
+      line-height: 1.5;
+      margin-bottom: 28px;
     }
-    .btn-row {
+    .btn-col {
       display: -webkit-box;
       display: -webkit-flex;
       display: flex;
-      -webkit-box-pack: center;
-      -webkit-flex-pack: center;
-      justify-content: center;
-      -webkit-flex-wrap: wrap;
-      flex-wrap: wrap;
+      -webkit-box-orient: vertical;
+      -webkit-flex-direction: column;
+      flex-direction: column;
+      -webkit-box-align: center;
+      -webkit-flex-align: center;
+      align-items: center;
     }
     .pick-btn {
+      width: 85%;
+      max-width: 360px;
       background: #1e293b;
       color: #ffffff;
       border: 3px solid #475569;
       border-radius: 14px;
-      padding: 24px 40px;
-      margin: 10px 14px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
       font-size: 26px;
       font-weight: 700;
       cursor: pointer;
       outline: none;
-      min-width: 210px;
     }
     .pick-btn small {
       display: block;
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 14px;
       font-weight: 400;
       color: #94a3b8;
+    }
+    .pick-btn.rot-small {
+      padding: 12px 20px;
+      font-size: 16px;
+      margin-top: 8px;
+      margin-bottom: 0;
+      width: auto;
+      min-width: 160px;
     }
     .pick-btn.focus,
     .pick-btn:focus {
@@ -82,18 +97,23 @@
   </style>
 </head>
 <body>
-  <div class="box" id="picker">
-    <div class="title">请选择当前电视尺寸</div>
-    <div class="desc">选择后将自动记住，下次打开直接进入（遥控器左右键切换，确认键进入）</div>
-    <div class="btn-row">
-      <button class="pick-btn focus" id="btn65" data-mode="65">
-        65 寸电视
-        <small>大屏标准版</small>
-      </button>
-      <button class="pick-btn" id="btn50" data-mode="50">
-        50 寸电视
-        <small>海信 / 窄屏适配版</small>
-      </button>
+  <div id="stage">
+    <div class="box">
+      <div class="title">请选择当前电视尺寸</div>
+      <div class="desc">选择后将自动记住，下次打开直接进入<br>（遥控器上下键切换，确认键进入）</div>
+      <div class="btn-col">
+        <button class="pick-btn focus" id="btn65" data-mode="65">
+          65 寸电视
+          <small>大屏标准版</small>
+        </button>
+        <button class="pick-btn" id="btn50" data-mode="50">
+          50 寸电视
+          <small>海信 / 窄屏适配版</small>
+        </button>
+        <button class="pick-btn rot-small" id="btnRot" data-mode="rot">
+          旋转方向 (90°)
+        </button>
+      </div>
     </div>
   </div>
 
@@ -124,27 +144,65 @@
         location.replace(target + cleanSearch + location.hash);
       }
 
-      var picker = document.getElementById("picker");
-      picker.style.display = "block";
+      var rot = -1;
+      try {
+        var sr = parseInt(localStorage.getItem("ticai_rot"), 10);
+        if (sr === 0 || sr === 90 || sr === 180 || sr === 270) rot = sr;
+      } catch (e) {}
+      if (rot === -1) {
+        var vw0 = window.innerWidth || 1080;
+        var vh0 = window.innerHeight || 1920;
+        rot = (vw0 > vh0) ? 90 : 0;
+      }
 
-      var btns = [document.getElementById("btn65"), document.getElementById("btn50")];
+      var stage = document.getElementById("stage");
+      var btnRot = document.getElementById("btnRot");
+
+      function applyRot() {
+        var vw = window.innerWidth || document.documentElement.clientWidth || 1080;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 1920;
+        var swapped = (rot === 90 || rot === 270);
+        stage.style.display = "-webkit-box";
+        stage.style.display = "-webkit-flex";
+        stage.style.display = "flex";
+        stage.style.width = (swapped ? vh : vw) + "px";
+        stage.style.height = (swapped ? vw : vh) + "px";
+        var tf = "translate(-50%, -50%) rotate(" + rot + "deg)";
+        stage.style.webkitTransform = tf;
+        stage.style.transform = tf;
+        btnRot.innerHTML = "旋转方向 (" + rot + "°)";
+      }
+
+      var btns = [
+        document.getElementById("btn65"),
+        document.getElementById("btn50"),
+        btnRot
+      ];
       var idx = 0;
 
       function updateFocus(i) {
         idx = (i + btns.length) % btns.length;
         for (var j = 0; j < btns.length; j++) {
-          btns[j].className = (j === idx) ? "pick-btn focus" : "pick-btn";
+          var base = (j === 2) ? "pick-btn rot-small" : "pick-btn";
+          btns[j].className = (j === idx) ? (base + " focus") : base;
         }
         try { btns[idx].focus(); } catch (e) {}
       }
 
       function choose(mode) {
+        if (mode === "rot") {
+          rot = (rot + 90) % 360;
+          try { localStorage.setItem("ticai_rot", String(rot)); } catch (e) {}
+          applyRot();
+          return;
+        }
         try { localStorage.setItem("ticai_tv_mode", mode); } catch (e) {}
         go(mode);
       }
 
       btns[0].onclick = function () { choose("65"); };
       btns[1].onclick = function () { choose("50"); };
+      btns[2].onclick = function () { choose("rot"); };
 
       document.onkeydown = function (e) {
         var evt = e || window.event;
@@ -161,6 +219,8 @@
         }
       };
 
+      window.onresize = applyRot;
+      applyRot();
       updateFocus(0);
     })();
   </script>
