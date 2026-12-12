@@ -136,6 +136,7 @@ button.btn.remote-focus,button.btn:focus{
 <script>
 (function(){
   var SLIDE_MS = 10000;
+  var LOAD_TIMEOUT_MS = 25000;
   var IDLE_MS = 60000;
   var LIST = [];
   var IDX = 0;
@@ -171,6 +172,9 @@ button.btn.remote-focus,button.btn:focus{
       el = el.parentNode;
     }
     return false;
+  }
+  function safeUrl(u){
+    try{ return encodeURI(decodeURI(u)); }catch(e){ return u; }
   }
 
   function getStageSize(){
@@ -244,7 +248,24 @@ button.btn.remote-focus,button.btn:focus{
     counter.textContent = LIST.length ? ((IDX + 1) + " / " + LIST.length) : "0 / 0";
   }
 
+  var slideTimer = null;
+  var loadTimer = null;
+  var reqToken = 0;
+
+  function scheduleNext(ms){
+    clearTimeout(slideTimer);
+    if(PAUSED || LIST.length <= 1) return;
+    slideTimer = setTimeout(function(){
+      showSlide(IDX + 1);
+    }, ms || SLIDE_MS);
+  }
+
   function showSlide(n){
+    clearTimeout(slideTimer);
+    clearTimeout(loadTimer);
+    reqToken++;
+    var myToken = reqToken;
+
     var img = document.getElementById("posterImg");
     var msg = document.getElementById("msgBox");
     if(!LIST.length){
@@ -257,38 +278,53 @@ button.btn.remote-focus,button.btn:focus{
     IDX = (n + LIST.length) % LIST.length;
     updateUI();
 
-    var url = LIST[IDX];
+    var url = safeUrl(LIST[IDX]);
     var sep = (url.indexOf("?") === -1) ? "?" : "&";
     var src = url + sep + "v=" + Math.floor(Date.now() / 60000);
 
-    img.onload = function(){
+    if(img.style.display === "none"){
+      msg.style.display = "block";
+      msg.innerHTML = "正在加载海报 (" + (IDX + 1) + "/" + LIST.length + ")...";
+    }
+
+    var loader = new Image();
+    loadTimer = setTimeout(function(){
+      if(myToken !== reqToken) return;
+      if(img.style.display === "none"){
+        msg.style.display = "block";
+        msg.innerHTML = "图片加载较慢或超时<br>文件：" + LIST[IDX];
+      }
+      scheduleNext(3000);
+    }, LOAD_TIMEOUT_MS);
+
+    loader.onload = function(){
+      if(myToken !== reqToken) return;
+      clearTimeout(loadTimer);
+      img.src = src;
       msg.style.display = "none";
       img.style.display = "block";
       fitImage();
+      scheduleNext(SLIDE_MS);
+
+      if(LIST.length > 1){
+        var nextIdx = (IDX + 1) % LIST.length;
+        var pre = new Image();
+        var nUrl = safeUrl(LIST[nextIdx]);
+        var nSep = (nUrl.indexOf("?") === -1) ? "?" : "&";
+        pre.src = nUrl + nSep + "v=" + Math.floor(Date.now() / 60000);
+      }
     };
-    img.onerror = function(){
+
+    loader.onerror = function(){
+      if(myToken !== reqToken) return;
+      clearTimeout(loadTimer);
       img.style.display = "none";
       msg.style.display = "block";
-      msg.innerHTML = "海报加载失败，请点击刷新";
+      msg.innerHTML = "海报加载失败<br>文件：" + LIST[IDX];
+      scheduleNext(3000);
     };
-    img.src = src;
 
-    if(LIST.length > 1){
-      var nextIdx = (IDX + 1) % LIST.length;
-      var pre = new Image();
-      var nUrl = LIST[nextIdx];
-      var nSep = (nUrl.indexOf("?") === -1) ? "?" : "&";
-      pre.src = nUrl + nSep + "v=" + Math.floor(Date.now() / 60000);
-    }
-  }
-
-  var slideTimer = null;
-  function restartSlideTimer(){
-    clearInterval(slideTimer);
-    if(PAUSED || LIST.length <= 1) return;
-    slideTimer = setInterval(function(){
-      showSlide(IDX + 1);
-    }, SLIDE_MS);
+    loader.src = src;
   }
 
   var idleTimer = null;
@@ -344,7 +380,6 @@ button.btn.remote-focus,button.btn:focus{
           LIST = parsePosters(parsed);
           if(IDX >= LIST.length) IDX = 0;
           showSlide(IDX);
-          restartSlideTimer();
           return;
         }catch(e){}
       }
@@ -362,18 +397,17 @@ button.btn.remote-focus,button.btn:focus{
   document.getElementById("prevBtn").onclick = function(){
     resetIdle();
     showSlide(IDX - 1);
-    restartSlideTimer();
   };
   document.getElementById("nextBtn").onclick = function(){
     resetIdle();
     showSlide(IDX + 1);
-    restartSlideTimer();
   };
   document.getElementById("pauseBtn").onclick = function(){
     resetIdle();
     PAUSED = !PAUSED;
     updateUI();
-    restartSlideTimer();
+    if(PAUSED) clearTimeout(slideTimer);
+    else scheduleNext(SLIDE_MS);
   };
   document.getElementById("fitBtn").onclick = function(){
     resetIdle();
@@ -453,10 +487,8 @@ button.btn.remote-focus,button.btn:focus{
     if(hasClass(st, "hide-top")){
       if(isLeft){
         showSlide(IDX - 1);
-        restartSlideTimer();
       } else if(isRight){
         showSlide(IDX + 1);
-        restartSlideTimer();
       } else {
         showTop();
         setNavFocus(navIdx);
