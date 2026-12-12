@@ -94,18 +94,44 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .t3{color:var(--orange)}
 .t4{color:var(--purple)}
 
-.prize-row{padding:4px 12px;background:#f8fafc;border-top:1.5px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.prize-row .prize-part{font-size:16px;color:#0f172a;font-weight:700;white-space:nowrap}
-.prize-row .prize-part b{color:#dc0000}
-.bottom-row{padding:5px 12px;background:#f8fafc;border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.bottom-row.center{justify-content:center}
-.bottom-row .pool-part{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-.bottom-row .pool-label{color:#0f172a;font-size:16px;font-weight:700}
-.bottom-row .pool-amount{color:#dc0000;font-size:20px;font-weight:700}
-.bottom-row .latest-part{display:flex;align-items:center;gap:7px;white-space:nowrap}
-.bottom-row .lb-title{font-size:16px;color:#0f172a;font-weight:700}
-.bottom-row .lb-balls{display:flex;align-items:center;gap:5px}
-.ball{width:28px;height:28px;line-height:28px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
+/* 底部第一行：一等奖（对齐1号列） + 奖池公告（对齐30号列） */
+.info-row{
+  position:relative;
+  height:36px;
+  background:#f8fafc;
+  border-top:1.5px solid var(--grp);
+  flex-shrink:0;
+}
+.info-row .prize-part{
+  position:absolute;
+  left:5.2%;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:16px;
+  color:#0f172a;
+  font-weight:700;
+  white-space:nowrap;
+}
+.info-row .prize-part b{color:#dc0000}
+.info-row .pool-part{
+  position:absolute;
+  left:62%;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  white-space:nowrap;
+}
+.info-row .pool-label{color:#0f172a;font-size:16px;font-weight:700}
+.info-row .pool-amount{color:#dc0000;font-size:20px;font-weight:700}
+
+/* 底部第二行：最新开奖号码居中 */
+.bottom-row{padding:6px 12px;background:#f8fafc;border-top:1px solid var(--grp);flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.bottom-row .latest-part{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bottom-row .lb-title{font-size:17px;color:#0f172a;font-weight:700}
+.bottom-row .lb-balls{display:flex;align-items:center;gap:6px}
+.ball{width:30px;height:30px;line-height:30px;border-radius:50%;color:#fff;font-size:15px;font-weight:700;text-align:center;flex-shrink:0}
 .ball-blue{background:#0044dd}.ball-red{background:#dc0000}.ball-green{background:#15803d}.ball-orange{background:#b45309}.ball-purple{background:#6d28d9}
 .empty{padding:60px 20px;text-align:center;color:var(--mut);font-size:16px;font-weight:700}
 
@@ -115,6 +141,10 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
   .banner{height:76px}
   .banner h1{font-size:24px}
   .banner .sub{font-size:12px}
+  .info-row{height:auto;padding:6px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+  .info-row .prize-part,.info-row .pool-part{position:static;transform:none;font-size:13px}
+  .info-row .pool-label{font-size:13px}
+  .info-row .pool-amount{font-size:16px}
   .tbl-scroll{overflow-x:auto;overflow-y:auto}
   table.mobile-scroll{width:max-content;min-width:100%;table-layout:auto}
   table.mobile-scroll th,table.mobile-scroll td{min-width:26px;padding:0 6px;height:34px}
@@ -261,9 +291,9 @@ function prizeHtml(){
 function bottomHtml(){
   const pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
   if(!pool && !prize && !latest) return "";
-  const prizeRow = prize ? `<div class="prize-row">${prize}</div>` : "";
-  const centerCls = pool ? "" : " center";
-  return `${prizeRow}<div class="bottom-row${centerCls}">${pool}${latest}</div>`;
+  const infoRow = (prize || pool) ? `<div class="info-row">${prize}${pool}</div>` : "";
+  const latestRow = latest ? `<div class="bottom-row">${latest}</div>` : "";
+  return `${infoRow}${latestRow}`;
 }
 
 function fitTVLayout(){
