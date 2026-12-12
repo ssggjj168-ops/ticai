@@ -22,8 +22,41 @@ button.btn.remote-focus,button.btn:focus-visible{outline:4px solid #f59e0b !impo
 
 .wrap{flex:1;min-height:0;padding:0;display:flex;justify-content:center;align-items:stretch}
 .card{width:100%;background:#ffffff;display:flex;flex-direction:column;min-height:0}
-.banner{background:linear-gradient(180deg,#e61919 0%,#c41212 100%);color:#ffffff;text-align:center;height:48px;display:flex;align-items:center;justify-content:center;padding:0 12px;flex-shrink:0}
-.banner h1{margin:0;font-size:25px;font-weight:700;letter-spacing:4px;line-height:1.1}
+
+/* 方案 A：红金质感门店招牌 */
+.banner{
+  background:linear-gradient(180deg,#e81e1e 0%,#c81010 55%,#9e0b0b 100%);
+  border-top:2px solid #fbbf24;
+  border-bottom:2px solid #fbbf24;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28);
+  color:#ffffff;
+  text-align:center;
+  height:120px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:4px 12px;
+  flex-shrink:0;
+}
+.banner h1{
+  margin:0;
+  font-size:48px;
+  font-weight:700;
+  letter-spacing:6px;
+  line-height:1.1;
+  text-shadow:0 2px 5px rgba(0,0,0,0.40);
+}
+.banner .sub{
+  font-size:18px;
+  font-weight:700;
+  color:#fde68a;
+  letter-spacing:2px;
+  line-height:1.2;
+  text-shadow:0 1px 3px rgba(0,0,0,0.35);
+}
+
 .tbl-scroll{flex:1;min-height:0;overflow:hidden;background:#ffffff}
 table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;background:#ffffff}
 th,td{border:1px solid var(--line);text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
@@ -50,6 +83,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 .zone-sep{border-left:1.5px solid var(--grp) !important}
 
 .col-is{font-weight:700;color:#0f172a}
+.col-win{font-weight:700;color:#0044dd;letter-spacing:1.5px}
 .num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;transform:scaleY(1.18);transform-origin:center center}
 .dlt-r,.t0{color:var(--red)}
 .dlt-b,.t1{color:var(--blue)}
@@ -75,11 +109,15 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 /* 手机窄屏 */
 @media (max-width:768px){
   .topbar{flex-wrap:wrap}
+  .banner{height:76px}
+  .banner h1{font-size:24px}
+  .banner .sub{font-size:12px}
   .tbl-scroll{overflow-x:auto;overflow-y:auto}
   table.mobile-scroll{width:max-content;min-width:100%;table-layout:auto}
   table.mobile-scroll th,table.mobile-scroll td{min-width:26px;padding:0 6px;height:34px}
   table.mobile-scroll thead tr.sub-th th{height:26px;top:34px;font-size:13px}
   table.mobile-scroll .col-is{width:76px}
+  table.mobile-scroll .col-win{width:70px}
   table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;transform:none}
 }
 </style>
@@ -107,7 +145,7 @@ tbody tr.g5 td{border-bottom:1.5px solid var(--grp)}
 <script>
 const CFG = {
   dlt: {name:"大乐透", title:"超级大乐透", type:"dlt"},
-  pl3: {name:"排列3", title:"排列三", type:"pos", labels:["百位","十位","个位"], max:[9,9,9]},
+  pl3: {name:"排列3", title:"排列三", type:"pl3", labels:["百位","十位","个位"], max:[9,9,9]},
   pl5: {name:"排列5", title:"排列五", type:"pos", labels:["万位","千位","百位","十位","个位"], max:[9,9,9,9,9]},
   qxc: {name:"七星彩", title:"7 星彩", type:"qxc", labels:["一位","二位","三位","四位","五位","六位","七位"], max:[9,9,9,9,9,9,14]}
 };
@@ -130,7 +168,6 @@ if (![0, 90, 180, 270].includes(ROT)) ROT = 0;
 function getStageSize(){
   const vw = window.innerWidth, vh = window.innerHeight;
   const swapped = (ROT === 90 || ROT === 270);
-  // 偶整数尺寸，防止旋转居中出现半像素模糊
   const w = Math.floor((swapped ? vh : vw) / 2) * 2;
   const h = Math.floor((swapped ? vw : vh) / 2) * 2;
   return { w, h };
@@ -174,6 +211,11 @@ function setGame(k){
   try { localStorage.setItem("ticai_game", CUR); } catch(e) {}
   renderTabs();
   render();
+}
+
+function bannerHtml(title, list){
+  const first = list[0].i, last = list[list.length - 1].i;
+  return `<div class="banner"><h1>${title}</h1><div class="sub">中国体育彩票 · 第 ${first} — ${last} 期开奖号码走势图</div></div>`;
 }
 
 function latestHtml(){
@@ -235,33 +277,39 @@ function fitTVLayout(){
   tbl.classList.remove("mobile-scroll");
 
   const isDlt = (CUR === "dlt");
+  const isPl3 = (CUR === "pl3");
   const isQxc = (CUR === "qxc");
-  const numCols = isDlt ? 47 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0);
+  const numCols = isDlt ? 47 : (isPl3 ? 40 : CFG[CUR].max.reduce((s, m) => s + m + 1, 0));
 
-  let isRatio = 0.050;
+  let isRatio = 0.050, winRatio = 0;
   if(isQxc) isRatio = 0.046;
-  else if(CUR === "pl3") isRatio = 0.080;
+  else if(isPl3){ isRatio = 0.062; winRatio = 0.072; }
   else if(CUR === "pl5") isRatio = 0.058;
 
   const tblW = scroll.clientWidth || stageW;
   const issueW = Math.max(46, Math.round(tblW * isRatio));
-  const cellW = (tblW - issueW) / numCols;
+  const winW = winRatio ? Math.max(54, Math.round(tblW * winRatio)) : 0;
+  const cellW = (tblW - issueW - winW) / numCols;
 
   const colIs = tbl.querySelector("col.c-is");
+  const colWin = tbl.querySelector("col.c-win");
   if(colIs) colIs.style.width = issueW + "px";
+  if(colWin) colWin.style.width = winW + "px";
   tbl.querySelectorAll("col.c-num").forEach(c => { c.style.width = cellW.toFixed(2) + "px"; });
 
   const bannerEl = card.querySelector(".banner");
   if(bannerEl){
-    const bh = Math.max(42, Math.min(62, Math.round(stageH * 0.032)));
+    const bh = Math.max(80, Math.min(148, Math.round(stageH * 0.072)));
     bannerEl.style.height = bh + "px";
     const h1 = bannerEl.querySelector("h1");
-    if(h1) h1.style.fontSize = Math.round(Math.max(20, Math.min(30, bh * 0.52))) + "px";
+    const sub = bannerEl.querySelector(".sub");
+    if(h1) h1.style.fontSize = Math.round(Math.max(26, Math.min(62, bh * 0.44))) + "px";
+    if(sub) sub.style.fontSize = Math.round(Math.max(12, Math.min(24, bh * 0.16))) + "px";
   }
 
   const wrapH = scroll.clientHeight;
-  const head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.025)));
-  const head2H = Math.max(22, Math.min(34, Math.round(wrapH * 0.023)));
+  const head1H = Math.max(24, Math.min(38, Math.round(wrapH * 0.026)));
+  const head2H = Math.max(22, Math.min(34, Math.round(wrapH * 0.024)));
 
   const tr1Th = tbl.querySelectorAll("thead tr:first-child th");
   const tr2Th = tbl.querySelectorAll("thead tr.sub-th th");
@@ -275,23 +323,22 @@ function fitTVLayout(){
   const totalRows = bodyRows.length || 1;
   const availH = Math.max(180, wrapH - head1H - head2H - 1);
 
-  // 整数行高 + 把余数像素平摊到各行，彻底消灭底边空白条
   const baseRowH = Math.max(16, Math.floor(availH / totalRows));
   const remPx = Math.max(0, availH - baseRowH * totalRows);
 
-  // 全部使用整数像素字号，提高电视屏幕锐利度
-  const font1 = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.88 : 0.90), baseRowH * 0.66, 32)));
-  const font2 = Math.round(Math.max(11, Math.min(cellW * (isQxc ? 0.78 : 0.82), baseRowH * 0.62, 28)));
-  const subFont1 = Math.round(Math.max(10, Math.min(cellW * 0.80, head2H * 0.64, 19)));
-  const subFont2 = Math.round(Math.max(9, Math.min(cellW * 0.72, head2H * 0.60, 17)));
+  const font1 = Math.round(Math.max(12, Math.min(cellW * (isQxc ? 0.85 : 0.90), baseRowH * 0.66, 32)));
+  const font2 = Math.round(Math.max(10, Math.min(cellW * (isQxc ? 0.72 : 0.82), baseRowH * 0.62, 28)));
+  const subFont1 = Math.round(Math.max(10, Math.min(cellW * 0.78, head2H * 0.64, 19)));
+  const subFont2 = Math.round(Math.max(9, Math.min(cellW * 0.68, head2H * 0.60, 17)));
   const mainFont = Math.round(Math.max(12, Math.min(head1H * 0.52, 20)));
   const sideFont = Math.round(Math.max(11, Math.min(issueW * 0.27, baseRowH * 0.52, 20)));
+  const winFont = winW ? Math.round(Math.max(11, Math.min(winW * 0.24, baseRowH * 0.56, 22))) : 0;
 
   tr1Th.forEach(th => { th.style.fontSize = mainFont + "px"; });
   tr2Th.forEach(th => {
     const is2 = th.textContent.length >= 2;
     th.style.fontSize = (is2 ? subFont2 : subFont1) + "px";
-    if(is2 && cellW < 22) th.style.letterSpacing = "-0.5px";
+    if(is2 && cellW < 22) th.style.letterSpacing = "-0.6px";
   });
 
   bodyRows.forEach((tr, idx) => {
@@ -299,10 +346,12 @@ function fitTVLayout(){
     tr.style.height = rh + "px";
     const isTd = tr.querySelector(".col-is");
     if(isTd) isTd.style.fontSize = sideFont + "px";
+    const winTd = tr.querySelector(".col-win");
+    if(winTd) winTd.style.fontSize = winFont + "px";
     tr.querySelectorAll(".num, .dlt-r, .dlt-b").forEach(sp => {
       const is2 = sp.textContent.length >= 2;
       sp.style.fontSize = (is2 ? font2 : font1) + "px";
-      if(is2 && cellW < 22) sp.style.letterSpacing = "-0.5px";
+      if(is2 && cellW < 22) sp.style.letterSpacing = "-0.6px";
     });
   });
 
@@ -319,7 +368,7 @@ function render(){
   const list = DATA.games[CUR].slice(-LIMIT);
 
   if(CFG[CUR].type === "dlt"){
-    let h = `<div class="banner"><h1>${CFG[CUR].title}</h1></div>
+    let h = `${bannerHtml(CFG[CUR].title, list)}
       <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
     for(let i=0;i<47;i++) h += `<col class="c-num">`;
     h += `</colgroup><thead><tr>
@@ -352,11 +401,61 @@ function render(){
     }
     h += `</tbody></table></div>${bottomHtml()}`;
     card.innerHTML = h;
+  } else if(CFG[CUR].type === "pl3"){
+    const cfg = CFG[CUR];
+    let h = `${bannerHtml(cfg.title, list)}
+      <div class="tbl-scroll"><table><colgroup><col class="c-is"><col class="c-win">`;
+    for(let i=0;i<40;i++) h += `<col class="c-num">`;
+    h += `</colgroup><thead><tr>
+        <th rowspan="2" class="col-is">期号</th>
+        <th rowspan="2" class="col-win zone-sep">开奖号</th>
+        <th colspan="10" class="zone-sep zh0 t0">百位</th>
+        <th colspan="10" class="zone-sep zh1 t1">十位</th>
+        <th colspan="10" class="zone-sep zh2 t2">个位</th>
+        <th colspan="10" class="zone-sep zh3 t3">组选分布</th>
+      </tr><tr class="sub-th">`;
+    for(let g=0;g<4;g++){
+      for(let v=0;v<=9;v++){
+        h += `<th class="zs${g} ${v===0?'zone-sep':''}">${v}</th>`;
+      }
+    }
+    h += `</tr></thead><tbody>`;
+    list.forEach((r, idx) => {
+      const g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+      const cnt = {};
+      r.n.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+      h += `<tr class="${g5}"><td class="col-is side">${r.i}</td><td class="col-win side zone-sep">${r.n.join(" ")}</td>`;
+      // 百位、十位、个位
+      const posCls = ["t0", "t1", "t2"];
+      r.n.forEach((num, gi) => {
+        for(let v=0;v<=9;v++){
+          h += `<td class="z${gi} ${v===0?'zone-sep':''}">${v===num?`<span class="num ${posCls[gi]}">${v}</span>`:""}</td>`;
+        }
+      });
+      // 组选分布放最后（普通蓝字，重号红字）
+      for(let v=0;v<=9;v++){
+        const c = cnt[v] ? (cnt[v] > 1 ? "t0" : "t1") : "";
+        h += `<td class="z3 ${v===0?'zone-sep':''}">${cnt[v]?`<span class="num ${c}">${v}</span>`:""}</td>`;
+      }
+      h += `</tr>`;
+    });
+    for(let b=0;b<BLANK_ROWS;b++){
+      const g5 = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+      h += `<tr class="${g5}"><td class="col-is side"></td><td class="col-win side zone-sep"></td>`;
+      for(let g=0;g<4;g++){
+        for(let v=0;v<=9;v++){
+          h += `<td class="z${g} ${v===0?'zone-sep':''}"></td>`;
+        }
+      }
+      h += `</tr>`;
+    }
+    h += `</tbody></table></div>${bottomHtml()}`;
+    card.innerHTML = h;
   } else {
     const cfg = CFG[CUR];
     const isQxc = (cfg.type === "qxc");
     const totalNumCols = cfg.max.reduce((s, m) => s + m + 1, 0);
-    let h = `<div class="banner"><h1>${cfg.title}</h1></div>
+    let h = `${bannerHtml(cfg.title, list)}
       <div class="tbl-scroll"><table><colgroup><col class="c-is">`;
     for(let i=0;i<totalNumCols;i++) h += `<col class="c-num">`;
     h += `</colgroup><thead><tr>
