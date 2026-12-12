@@ -98,7 +98,7 @@
 </head>
 <body>
   <div id="stage">
-    <div class="box">
+    <div class="box" id="box">
       <div class="title">请选择当前电视尺寸</div>
       <div class="desc">选择后将自动记住，下次打开直接进入<br>（遥控器上下键切换，确认键进入）</div>
       <div class="btn-col">
@@ -124,26 +124,6 @@
         try { localStorage.removeItem("ticai_tv_mode"); } catch (e) {}
       }
 
-      var m = search.match(/[?&]tv=(50|65)/);
-      if (m) {
-        try { localStorage.setItem("ticai_tv_mode", m[1]); } catch (e) {}
-        go(m[1]);
-        return;
-      }
-
-      var saved = "";
-      try { saved = localStorage.getItem("ticai_tv_mode") || ""; } catch (e) {}
-      if (saved === "50" || saved === "65") {
-        go(saved);
-        return;
-      }
-
-      function go(mode) {
-        var cleanSearch = search.replace(/([?&])(reset=1|tv=(50|65))(&|$)/g, "$1").replace(/[?&]$/, "");
-        var target = (mode === "50") ? "tv50.html" : "tv65.html";
-        location.replace(target + cleanSearch + location.hash);
-      }
-
       var rot = -1;
       try {
         var sr = parseInt(localStorage.getItem("ticai_rot"), 10);
@@ -156,6 +136,7 @@
       }
 
       var stage = document.getElementById("stage");
+      var box = document.getElementById("box");
       var btnRot = document.getElementById("btnRot");
 
       function applyRot() {
@@ -170,7 +151,48 @@
         var tf = "translate(-50%, -50%) rotate(" + rot + "deg)";
         stage.style.webkitTransform = tf;
         stage.style.transform = tf;
-        btnRot.innerHTML = "旋转方向 (" + rot + "°)";
+        if (btnRot) btnRot.innerHTML = "旋转方向 (" + rot + "°)";
+      }
+
+      function go(mode) {
+        var cleanSearch = search.replace(/([?&])(reset=1|tv=(50|65))(&|$)/g, "$1").replace(/[?&]$/, "");
+        var target = (mode === "50") ? "tv50.html" : "tv65.html";
+        var dest = target + cleanSearch + location.hash;
+
+        applyRot();
+        box.innerHTML = '<div class="title">正在进入 ' + mode + ' 寸版...</div><div class="desc">请稍候</div>';
+
+        setTimeout(function () {
+          try { location.replace(dest); } catch (e) { location.href = dest; }
+        }, 50);
+
+        setTimeout(function () {
+          box.innerHTML = '<div class="title">未检测到页面跳转</div>' +
+            '<div class="desc">请确认 GitHub 仓库根目录已上传 ' + target + ' 且部署完成</div>' +
+            '<div class="btn-col">' +
+            '<button class="pick-btn focus" id="retryBtn">重新进入 ' + mode + ' 寸版</button>' +
+            '<button class="pick-btn rot-small" id="resetBtn">重新选择尺寸</button>' +
+            '</div>';
+          document.getElementById("retryBtn").onclick = function () { location.href = dest; };
+          document.getElementById("resetBtn").onclick = function () {
+            try { localStorage.removeItem("ticai_tv_mode"); } catch (e) {}
+            location.replace("index.html");
+          };
+        }, 2500);
+      }
+
+      var m = search.match(/[?&]tv=(50|65)/);
+      if (m) {
+        try { localStorage.setItem("ticai_tv_mode", m[1]); } catch (e) {}
+        go(m[1]);
+        return;
+      }
+
+      var saved = "";
+      try { saved = localStorage.getItem("ticai_tv_mode") || ""; } catch (e) {}
+      if (saved === "50" || saved === "65") {
+        go(saved);
+        return;
       }
 
       var btns = [
