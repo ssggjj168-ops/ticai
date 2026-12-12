@@ -41,7 +41,20 @@ html,body{
   color:#cbd5e1;
   text-align:center;
   line-height:1.6;
-  margin:0 0 26px 0;
+  margin:0 0 22px 0;
+}
+.warn-tip{
+  display:none;
+  margin:0 0 18px 0;
+  padding:10px 16px;
+  border-radius:10px;
+  background:rgba(250,204,21,.16);
+  border:1.5px solid #facc15;
+  color:#fef08a;
+  font-size:15px;
+  font-weight:700;
+  text-align:center;
+  max-width:440px;
 }
 .menu{
   width:100%;
@@ -123,6 +136,7 @@ button.rot-btn:focus{
   <div id="picker">
     <h1 class="title">请选择当前电视尺寸</h1>
     <p class="sub">选择后将自动记住，下次打开直接进入<br>（遥控器上下键切换，确认键进入）</p>
+    <div class="warn-tip" id="warnTip">检测到上次页面未能正常打开，请重新选择</div>
     <div class="menu" id="menu">
       <button class="card-btn on" data-mode="65">
         <span class="big">65 寸电视</span>
@@ -134,7 +148,7 @@ button.rot-btn:focus{
       </button>
       <button class="card-btn" data-mode="poster">
         <span class="big">海报机</span>
-        <span class="desc">宣传海报轮播</span>
+        <span class="desc">宣传海报轮播（不覆盖开机默认）</span>
       </button>
     </div>
     <div class="rot-wrap">
@@ -152,17 +166,23 @@ button.rot-btn:focus{
 
   function goMode(mode){
     if(mode === "65"){
-      try{ localStorage.setItem("ticai_tv_mode", "65"); }catch(e){}
+      try{
+        localStorage.setItem("ticai_tv_mode", "65");
+        localStorage.setItem("ticai_boot_status", "pending");
+      }catch(e){}
       location.replace("./tv65.html");
       return true;
     }
     if(mode === "50"){
-      try{ localStorage.setItem("ticai_tv_mode", "50"); }catch(e){}
+      try{
+        localStorage.setItem("ticai_tv_mode", "50");
+        localStorage.setItem("ticai_boot_status", "pending");
+      }catch(e){}
       location.replace("./tv50.html");
       return true;
     }
     if(mode === "poster"){
-      try{ localStorage.setItem("ticai_tv_mode", "poster"); }catch(e){}
+      // 海报机不覆盖开机默认模式
       location.replace("./poster.html");
       return true;
     }
@@ -173,15 +193,30 @@ button.rot-btn:focus{
   var qReset = getParam("reset");
   if(qTv && goMode(qTv)) return;
 
-  if(!qReset){
+  var bootStatus = "";
+  try{ bootStatus = localStorage.getItem("ticai_boot_status") || ""; }catch(e){}
+
+  // 如果之前存过 poster 作为开机默认，自动清掉
+  try{
+    if(localStorage.getItem("ticai_tv_mode") === "poster"){
+      localStorage.removeItem("ticai_tv_mode");
+    }
+  }catch(e){}
+
+  if(bootStatus === "pending"){
+    try{ localStorage.removeItem("ticai_boot_status"); }catch(e){}
+    document.getElementById("warnTip").style.display = "block";
+  } else if(!qReset){
     var saved = "";
     try{ saved = localStorage.getItem("ticai_tv_mode") || ""; }catch(e){}
-    if(saved === "65" || saved === "50" || saved === "poster"){
+    if(saved === "65" || saved === "50"){
       document.getElementById("picker").style.display = "none";
       document.getElementById("loadingTip").style.display = "block";
       goMode(saved);
       return;
     }
+  } else {
+    try{ localStorage.setItem("ticai_boot_status", "ok"); }catch(e){}
   }
 
   var ROT = -1;
