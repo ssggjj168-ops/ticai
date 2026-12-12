@@ -2,77 +2,70 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>体彩走势图 - 50寸</title>
+<title>体彩走势图</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
+:root{
+  --bg:#ffffff;--fg:#0f172a;--mut:#475569;
+  --line:#c8d3e3;--grp:#8b9bb0;--hd:#eef2f7;--side:#f8fafc;
+  --red:#dc0000;--blue:#0044dd;--green:#15803d;--orange:#b45309;--purple:#6d28d9;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:#0f172a;font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
-#stage{
-  width:100%;height:100%;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
-  background:#ffffff;overflow:hidden;
-}
-.topbar{
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-  -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
-  padding:4px 10px;background:#eef2f7;border-bottom:1.5px solid #8b9bb0;
-  z-index:20;-webkit-flex-shrink:0;flex-shrink:0;
-}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;color:#0f172a;font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+#stage{width:100vw;height:100vh;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;background:#ffffff;overflow:hidden}
+.topbar{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;gap:6px;padding:4px 10px;background:#eef2f7;border-bottom:1.5px solid #8b9bb0;flex-wrap:nowrap;z-index:20;flex-shrink:0}
 #stage.hide-top .topbar{display:none}
-.btn-grp{
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-}
-button.btn{
-  font:inherit;font-size:14px;font-weight:700;padding:4px 10px;
-  border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;
-  cursor:pointer;white-space:nowrap;-webkit-flex-shrink:0;flex-shrink:0;outline:none;
-  margin-right:5px;
-}
-button.btn:last-child{margin-right:0}
+.btn-grp{display:-webkit-flex;display:flex;gap:6px;-webkit-align-items:center;align-items:center;flex-wrap:nowrap}
+button.btn{font:inherit;font-size:14px;font-weight:700;padding:4px 11px;border-radius:6px;border:1.5px solid #cbd5e1;background:#ffffff;color:#1e293b;cursor:pointer;white-space:nowrap;flex-shrink:0;outline:none}
 button.btn.on{background:#dc0000;border-color:#dc0000;color:#ffffff}
-button.btn.remote-focus,button.btn:focus{outline:4px solid #f59e0b !important;outline-offset:2px}
+button.btn.remote-focus,button.btn:focus{outline:4px solid #f59e0b !important;outline-offset:2px;box-shadow:0 0 0 6px rgba(245,158,11,.35) !important}
 
-.wrap{
-  -webkit-box-flex:1;-webkit-flex:1;flex:1;min-height:0;padding:0;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
-  -webkit-box-align:stretch;-webkit-align-items:stretch;align-items:stretch;
-}
-.card{
-  width:100%;background:#ffffff;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
-  min-height:0;
-}
+.wrap{-webkit-flex:1;flex:1;min-height:0;padding:0;display:-webkit-flex;display:flex;-webkit-justify-content:center;justify-content:center;-webkit-align-items:stretch;align-items:stretch}
+.card{width:100%;background:#ffffff;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;min-height:0}
 
 /* 红金大招牌 */
 .banner{
   background:linear-gradient(180deg,#dc2626 0%,#a81212 55%,#7f1d1d 100%);
-  color:#ffffff;text-align:center;height:82px;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
-  padding:4px 10px;-webkit-flex-shrink:0;flex-shrink:0;
-  border-top:2px solid #facc15;border-bottom:2px solid #facc15;
+  color:#ffffff;
+  text-align:center;
+  height:82px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  padding:4px 10px;
+  flex-shrink:0;
+  border-top:2px solid #facc15;
+  border-bottom:2px solid #facc15;
+  box-shadow:inset 0 1px 0 rgba(254,240,138,.45),inset 0 -1px 0 rgba(254,240,138,.35);
 }
 .banner h1{
-  margin:0;font-size:36px;font-weight:900;letter-spacing:5px;line-height:1.12;
+  margin:0;
+  font-size:34px;
+  font-weight:900;
+  letter-spacing:5px;
+  line-height:1.12;
   text-shadow:0 2px 4px rgba(0,0,0,.38);
 }
 .banner-sub{
-  margin-top:3px;font-size:14px;font-weight:700;color:#fef08a;
-  letter-spacing:2px;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  margin-top:3px;
+  font-size:14px;
+  font-weight:700;
+  color:#fef08a;
+  letter-spacing:2px;
+  line-height:1.15;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
 }
 
-.tbl-scroll{-webkit-box-flex:1;-webkit-flex:1;flex:1;min-height:0;overflow:hidden;background:#ffffff}
+.tbl-scroll{-webkit-flex:1;flex:1;min-height:0;overflow:hidden;background:#ffffff}
 table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;background:#ffffff}
 th,td{border:1px solid #c8d3e3;text-align:center;padding:0;line-height:1;min-width:0;overflow:hidden;white-space:nowrap}
-thead th{background:#eef2f7;color:#0f172a;font-weight:700;border-bottom:1.5px solid #8b9bb0}
-thead tr.sub-th th{background:#f8fafc;color:#1e293b;font-weight:700}
+thead th{background:#eef2f7;color:#0f172a;font-weight:700;position:sticky;top:0;z-index:6;border-bottom:1.5px solid #8b9bb0}
+thead tr.sub-th th{background:#f8fafc;color:#1e293b;font-weight:700;z-index:5}
 
 /* 明亮高对比分区底色 */
 thead th.zh0{background:#fde6c8}thead tr.sub-th th.zs0{background:#fef3e2;color:#7c4d12}
@@ -83,21 +76,22 @@ thead th.zh4{background:#e7e0ff}thead tr.sub-th th.zs4{background:#f3efff;color:
 thead th.zh-win{background:#fde6c8;color:#7c2d12}
 
 tbody td.side{background:#f8fafc}
-tbody tr.ev td.side{background:#edf2f7}
+tbody tr:nth-child(even) td.side{background:#edf2f7}
 tbody td.col-win{background:#fffaf2;font-weight:700;color:#0f172a}
-tbody tr.ev td.col-win{background:#fff0d8}
-tbody td.z0{background:#fffaf2}tbody tr.ev td.z0{background:#fff0d8}
-tbody td.z1{background:#f3f8ff}tbody tr.ev td.z1{background:#e4efff}
-tbody td.z2{background:#f1fcf4}tbody tr.ev td.z2{background:#e0f7e6}
-tbody td.z3{background:#fffdf0}tbody tr.ev td.z3{background:#fcf3d2}
-tbody td.z4{background:#f8f5ff}tbody tr.ev td.z4{background:#ede5ff}
+tbody tr:nth-child(even) td.col-win{background:#fff0d8}
+tbody td.z0{background:#fffaf2}tbody tr:nth-child(even) td.z0{background:#fff0d8}
+tbody td.z1{background:#f3f8ff}tbody tr:nth-child(even) td.z1{background:#e4efff}
+tbody td.z2{background:#f1fcf4}tbody tr:nth-child(even) td.z2{background:#e0f7e6}
+tbody td.z3{background:#fffdf0}tbody tr:nth-child(even) td.z3{background:#fcf3d2}
+tbody td.z4{background:#f8f5ff}tbody tr:nth-child(even) td.z4{background:#ede5ff}
 
+/* 每5期横线与分区竖线 */
 tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 .zone-sep{border-left:1.5px solid #8b9bb0 !important}
 
 .col-is{font-weight:700;color:#0f172a}
 .col-stat{font-weight:700}
-.num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;-webkit-transform:scaleY(1.14);transform:scaleY(1.14)}
+.num,.dlt-r,.dlt-b{font-weight:700;display:inline-block;-webkit-transform:scaleY(1.18);transform:scaleY(1.18);-webkit-transform-origin:center center;transform-origin:center center}
 .dlt-r,.t0{color:#dc0000}
 .dlt-b,.t1{color:#0044dd}
 .t2{color:#15803d}
@@ -106,41 +100,48 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 
 /* 底部两行 */
 .prize-row{
-  position:relative;min-height:28px;padding:3px 10px;
-  background:#f8fafc;border-top:1.5px solid #8b9bb0;
-  -webkit-flex-shrink:0;flex-shrink:0;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-  -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
+  position:relative;
+  min-height:30px;
+  padding:4px 10px;
+  background:#f8fafc;
+  border-top:1.5px solid #8b9bb0;
+  flex-shrink:0;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:space-between;
+  justify-content:space-between;
+  gap:10px;
 }
 .prize-row .prize-part{font-size:14px;color:#0f172a;font-weight:700;white-space:nowrap}
 .prize-row .prize-part b{color:#dc0000}
-.prize-row .pool-part,.bottom-row .pool-part{
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:baseline;-webkit-align-items:baseline;align-items:baseline;white-space:nowrap;
-}
-.prize-row .pool-label,.bottom-row .pool-label{color:#0f172a;font-size:14px;font-weight:700;margin-right:5px}
+.prize-row .pool-part,.bottom-row .pool-part{display:-webkit-flex;display:flex;-webkit-align-items:baseline;align-items:baseline;gap:5px;white-space:nowrap}
+.prize-row .pool-label,.bottom-row .pool-label{color:#0f172a;font-size:14px;font-weight:700}
 .prize-row .pool-amount,.bottom-row .pool-amount{color:#dc0000;font-size:18px;font-weight:700}
 .prize-row.dlt-aligned .prize-part{position:absolute;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%)}
 .prize-row.dlt-aligned .pool-part{position:absolute;top:50%;-webkit-transform:translateY(-50%);transform:translateY(-50%)}
 
-.bottom-row{
-  padding:4px 10px;background:#f8fafc;border-top:1px solid #8b9bb0;
-  -webkit-flex-shrink:0;flex-shrink:0;
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-  -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
-}
-.bottom-row.center{-webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
-.bottom-row .latest-part{
-  display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;white-space:nowrap;
-}
-.bottom-row .lb-title{font-size:15px;color:#0f172a;font-weight:700;margin-right:6px}
-.bottom-row .lb-balls{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.ball{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;text-align:center;margin-right:4px}
+.bottom-row{padding:4px 10px;background:#f8fafc;border-top:1px solid #8b9bb0;flex-shrink:0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bottom-row.center{-webkit-justify-content:center;justify-content:center}
+.bottom-row .latest-part{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:6px;white-space:nowrap}
+.bottom-row .lb-title{font-size:14px;color:#0f172a;font-weight:700}
+.bottom-row .lb-balls{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:5px}
+.ball{width:25px;height:25px;line-height:25px;border-radius:50%;color:#fff;font-size:14px;font-weight:700;text-align:center;flex-shrink:0}
 .ball-blue{background:#0044dd}.ball-red{background:#dc0000}.ball-green{background:#15803d}.ball-orange{background:#b45309}.ball-purple{background:#6d28d9}
 .empty{padding:60px 20px;text-align:center;color:#475569;font-size:16px;font-weight:700}
+
+@media (max-width:768px){
+  .topbar{flex-wrap:wrap}
+  .tbl-scroll{overflow-x:auto;overflow-y:auto}
+  table.mobile-scroll{width:max-content;min-width:100%;table-layout:auto}
+  table.mobile-scroll th,table.mobile-scroll td{min-width:26px;padding:0 6px;height:34px}
+  table.mobile-scroll thead tr.sub-th th{height:26px;top:34px;font-size:13px}
+  table.mobile-scroll .col-is{width:76px}
+  table.mobile-scroll .num,table.mobile-scroll .dlt-r,table.mobile-scroll .dlt-b{font-size:17px;-webkit-transform:none;transform:none}
+  .prize-row.dlt-aligned{flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+  .prize-row.dlt-aligned .prize-part,.prize-row.dlt-aligned .pool-part{position:static;-webkit-transform:none;transform:none}
+}
 </style>
 </head>
 <body>
@@ -155,7 +156,7 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     <div class="btn-grp" id="ctrlBtns">
       <button class="btn" id="ref">刷新</button>
       <button class="btn" id="rot">旋转</button>
-      <button class="btn" id="fs">全屏</button>
+      <button class="btn" id="home">返回</button>
     </div>
   </div>
   <div class="wrap">
@@ -176,49 +177,55 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
   var IDLE_MS = 60000;
   var DATA = null;
   var CUR = "dlt";
-  try {
+  try{
     var sg = localStorage.getItem("ticai_game");
-    if (sg && CFG[sg]) CUR = sg;
-  } catch (e) {}
+    if(sg && CFG[sg]) CUR = sg;
+  }catch(e){}
 
-  (function(){
-    var g = null;
-    var m = (location.search || "").match(/[?&]game=([^&]+)/);
-    if (m) g = m[1];
-    if (!g && location.hash) g = location.hash.replace(/^#/, "");
-    if (g && CFG[g]) CUR = g;
-  })();
+  function getParam(name){
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || "");
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+  }
+  var qGame = getParam("game");
+  if(!qGame && location.hash) qGame = location.hash.replace(/^#/, "");
+  if(qGame && CFG[qGame]) CUR = qGame;
 
   var ROT = -1;
-  try {
-    var sr = parseInt(localStorage.getItem("ticai_rot"), 10);
-    if (sr === 0 || sr === 90 || sr === 180 || sr === 270) ROT = sr;
-  } catch (e) {}
-  if (ROT === -1) {
-    var vw0 = window.innerWidth || document.documentElement.clientWidth || 1080;
-    var vh0 = window.innerHeight || document.documentElement.clientHeight || 1920;
-    ROT = (vw0 > vh0) ? 90 : 0;
+  try{ ROT = parseInt(localStorage.getItem("ticai_rot") || "-1", 10); }catch(e){}
+  if(ROT !== 0 && ROT !== 90 && ROT !== 180 && ROT !== 270){
+    ROT = (window.innerWidth > window.innerHeight) ? 90 : 0;
   }
 
   function hasClass(el, cls){
-    return (" " + (el.className || "") + " ").indexOf(" " + cls + " ") >= 0;
+    return (" " + el.className + " ").indexOf(" " + cls + " ") !== -1;
   }
   function addClass(el, cls){
-    if (!hasClass(el, cls)) el.className = (el.className ? el.className + " " : "") + cls;
+    if(!hasClass(el, cls)) el.className = el.className ? (el.className + " " + cls) : cls;
   }
-  function remClass(el, cls){
-    el.className = (" " + (el.className || "") + " ").replace(new RegExp(" " + cls + " ", "g"), " ").replace(/^\s+|\s+$/g, "");
+  function removeClass(el, cls){
+    el.className = (" " + el.className + " ").replace(new RegExp(" " + cls + " ", "g"), " ").replace(/^\s+|\s+$/g, "");
   }
-  function setClass(el, cls, on){
-    if (on) addClass(el, cls); else remClass(el, cls);
+  function toggleClass(el, cls, force){
+    if(force) addClass(el, cls);
+    else removeClass(el, cls);
   }
-  function pad2(v){
-    return v < 10 ? ("0" + v) : ("" + v);
+  function pad2(n){
+    var s = String(n);
+    return s.length < 2 ? ("0" + s) : s;
+  }
+  function inArr(arr, val){
+    for(var i = 0; i < arr.length; i++){
+      if(arr[i] === val) return true;
+    }
+    return false;
+  }
+  function raf(fn){
+    if(window.requestAnimationFrame) return window.requestAnimationFrame(fn);
+    return setTimeout(fn, 16);
   }
 
   function getStageSize(){
-    var vw = window.innerWidth || document.documentElement.clientWidth || 720;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 1280;
+    var vw = window.innerWidth, vh = window.innerHeight;
     var swapped = (ROT === 90 || ROT === 270);
     var w = Math.floor((swapped ? vh : vw) / 2) * 2;
     var h = Math.floor((swapped ? vw : vh) / 2) * 2;
@@ -231,14 +238,13 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     var sz = getStageSize();
     s.style.width = sz.w + "px";
     s.style.height = sz.h + "px";
-    if (ROT === 90 || ROT === 270) {
+    if(ROT === 90 || ROT === 270){
       s.style.position = "fixed";
       s.style.top = "50%";
       s.style.left = "50%";
-      var tf1 = "translate(-50%, -50%) rotate(" + ROT + "deg)";
-      s.style.webkitTransform = tf1;
-      s.style.transform = tf1;
-    } else if (ROT === 180) {
+      s.style.webkitTransform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+      s.style.transform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+    } else if(ROT === 180){
       s.style.position = "fixed";
       s.style.top = "0";
       s.style.left = "0";
@@ -251,23 +257,21 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
       s.style.webkitTransform = "none";
       s.style.transform = "none";
     }
-    b.innerHTML = ROT ? ("旋转 " + ROT + "°") : "旋转";
-    setClass(b, "on", ROT !== 0);
+    b.textContent = ROT ? ("旋转 " + ROT + "°") : "旋转";
+    toggleClass(b, "on", ROT !== 0);
   }
 
   function renderTabs(){
-    var btns = document.getElementById("gameBtns").getElementsByTagName("button");
-    var i;
-    for (i = 0; i < btns.length; i++) {
-      var g = btns[i].getAttribute("data-game");
-      if (g) setClass(btns[i], "on", g === CUR);
+    var btns = document.querySelectorAll("#gameBtns [data-game]");
+    for(var i = 0; i < btns.length; i++){
+      toggleClass(btns[i], "on", btns[i].getAttribute("data-game") === CUR);
     }
   }
 
   function setGame(k){
-    if (!CFG[k]) return;
+    if(!CFG[k]) return;
     CUR = k;
-    try { localStorage.setItem("ticai_game", CUR); } catch (e) {}
+    try{ localStorage.setItem("ticai_game", CUR); }catch(e){}
     renderTabs();
     render();
   }
@@ -278,17 +282,17 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 
   function latestHtml(){
     var all = DATA.games[CUR];
-    if (!all || !all.length) return "";
+    if(!all || !all.length) return "";
     var latest = all[all.length - 1];
     var balls = "";
     var i;
-    if (CFG[CUR].type === "dlt") {
-      for (i = 0; i < latest.n.length; i++) {
-        balls += '<span class="ball ' + (i < 5 ? "ball-blue" : "ball-red") + '">' + pad2(latest.n[i]) + '</span>';
+    if(CFG[CUR].type === "dlt"){
+      for(i = 0; i < latest.n.length; i++){
+        balls += '<span class="ball ' + (i < 5 ? 'ball-blue' : 'ball-red') + '">' + pad2(latest.n[i]) + '</span>';
       }
     } else {
       var cols = ["ball-red","ball-blue","ball-green","ball-orange","ball-purple"];
-      for (i = 0; i < latest.n.length; i++) {
+      for(i = 0; i < latest.n.length; i++){
         var cls = (CFG[CUR].type === "qxc") ? (i % 2 === 0 ? "ball-red" : "ball-blue") : cols[i % 5];
         balls += '<span class="ball ' + cls + '">' + latest.n[i] + '</span>';
       }
@@ -297,28 +301,28 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
   }
 
   function poolHtml(){
-    if (CUR !== "dlt" && CUR !== "qxc") return "";
+    if(CUR !== "dlt" && CUR !== "qxc") return "";
     var p = DATA.pools && DATA.pools[CUR];
-    if (!p || !p.amount) return '<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>';
+    if(!p || !p.amount) return '<span class="pool-part"><span class="pool-label">奖池公告</span><span class="pool-amount">暂无数据</span></span>';
     var amt = String(p.amount).split("（")[0].split("(")[0];
     return '<span class="pool-part"><span class="pool-label">奖池公告</span><b class="pool-amount">' + amt + '</b></span>';
   }
 
   function prizeHtml(){
-    if (CUR !== "dlt") return "";
+    if(CUR !== "dlt") return "";
     var all = DATA.games[CUR];
-    if (!all || !all.length) return "";
+    if(!all || !all.length) return "";
     var latest = all[all.length - 1];
     var pz = DATA.prizes && DATA.prizes.dlt;
-    if (!pz || String(pz.issue) !== String(latest.i)) return "";
-    if (pz.first == null || pz.first_add == null) return "";
+    if(!pz || String(pz.issue) !== String(latest.i)) return "";
+    if(pz.first == null || pz.first_add == null) return "";
     return '<span class="prize-part">第' + latest.i + '期开奖：一等奖 <b>' + pz.first + '注</b>，追加 <b>' + pz.first_add + '注</b></span>';
   }
 
   function bottomHtml(){
     var pool = poolHtml(), prize = prizeHtml(), latest = latestHtml();
-    if (!pool && !prize && !latest) return "";
-    if (CUR === "dlt") {
+    if(!pool && !prize && !latest) return "";
+    if(CUR === "dlt"){
       var row1 = (prize || pool) ? ('<div class="prize-row" id="dltRow1">' + prize + pool + '</div>') : "";
       var row2 = latest ? ('<div class="bottom-row center">' + latest + '</div>') : "";
       return row1 + row2;
@@ -331,84 +335,96 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     var card = document.getElementById("card");
     var scroll = card.querySelector(".tbl-scroll");
     var tbl = card.querySelector("table");
-    if (!scroll || !tbl) return;
+    if(!scroll || !tbl) return;
 
     var sz = getStageSize();
     var stageW = sz.w, stageH = sz.h;
+    var isPhone = (Math.min(window.innerWidth, window.innerHeight) <= 768 && ROT === 0);
+    if(isPhone){
+      addClass(tbl, "mobile-scroll");
+      return;
+    }
+    removeClass(tbl, "mobile-scroll");
+
     var isDlt = (CUR === "dlt");
     var isQxc = (CUR === "qxc");
     var isPl3 = (CUR === "pl3");
     var isPl5 = (CUR === "pl5");
 
     var bannerEl = card.querySelector(".banner");
-    if (bannerEl) {
-      var bh = Math.max(72, Math.min(126, Math.round(stageH * 0.064)));
+    if(bannerEl){
+      var bh = Math.max(76, Math.min(132, Math.round(stageH * 0.072)));
       bannerEl.style.height = bh + "px";
       var h1 = bannerEl.querySelector("h1");
       var sub = bannerEl.querySelector(".banner-sub");
-      if (h1) h1.style.fontSize = Math.round(Math.max(26, Math.min(48, bh * 0.44))) + "px";
-      if (sub) sub.style.fontSize = Math.round(Math.max(11, Math.min(20, bh * 0.175))) + "px";
+      if(h1) h1.style.fontSize = Math.round(Math.max(26, Math.min(50, bh * 0.44))) + "px";
+      if(sub) sub.style.fontSize = Math.round(Math.max(11, Math.min(20, bh * 0.175))) + "px";
     }
 
     var tblW = Math.floor(scroll.clientWidth || stageW);
-    var issueW = 42, winW = 0, statW = 0, numCols = 47;
-    if (isDlt) {
+    var issueW = 42;
+    var winW = 0;
+    var statW = 0;
+    var numCols = 47;
+
+    if(isDlt){
       issueW = Math.max(40, Math.round(tblW * 0.052));
       numCols = 47;
-    } else if (isQxc) {
-      issueW = Math.max(25, Math.round(tblW * 0.036));
+    } else if(isQxc){
+      issueW = Math.max(24, Math.round(tblW * 0.036));
       numCols = 75;
-    } else if (isPl3) {
-      issueW = Math.max(46, Math.round(tblW * 0.068));
-      winW = Math.max(44, Math.round(tblW * 0.066));
+    } else if(isPl3){
+      issueW = Math.max(44, Math.round(tblW * 0.068));
+      winW = Math.max(42, Math.round(tblW * 0.066));
       numCols = 40;
-    } else if (isPl5) {
-      issueW = Math.max(44, Math.round(tblW * 0.056));
+    } else if(isPl5){
+      issueW = Math.max(42, Math.round(tblW * 0.056));
       statW = Math.max(28, Math.round(tblW * 0.042));
       numCols = 50;
     }
 
     var remW = Math.max(100, tblW - issueW - winW - statW * 2);
+
     var weights = [];
     var totalWeight = 0;
     var i;
-    for (i = 0; i < numCols; i++) {
+    for(i = 0; i < numCols; i++){
       var w = (isQxc && i >= numCols - 5) ? 1.55 : 1.0;
       weights.push(w);
       totalWeight += w;
     }
     var colWs = [];
     var usedW = 0;
-    for (i = 0; i < numCols; i++) {
+    for(i = 0; i < numCols; i++){
       var cw = Math.floor((remW * weights[i]) / totalWeight);
       colWs.push(cw);
       usedW += cw;
     }
     var extraW = remW - usedW;
-    for (i = 0; i < numCols && extraW > 0; i++) {
+    for(i = 0; i < numCols && extraW > 0; i++){
       colWs[i] += 1;
       extraW--;
     }
 
     var colIs = tbl.querySelector("col.c-is");
-    if (colIs) colIs.style.width = issueW + "px";
+    if(colIs) colIs.style.width = issueW + "px";
     var colWin = tbl.querySelector("col.c-win");
-    if (colWin) colWin.style.width = winW + "px";
-    var statCols = tbl.querySelectorAll("col.c-stat");
-    for (i = 0; i < statCols.length; i++) statCols[i].style.width = statW + "px";
-    var numColEls = tbl.querySelectorAll("col.c-num");
-    for (i = 0; i < numColEls.length; i++) numColEls[i].style.width = (colWs[i] || 8) + "px";
+    if(colWin) colWin.style.width = winW + "px";
+    var colStats = tbl.querySelectorAll("col.c-stat");
+    for(i = 0; i < colStats.length; i++) colStats[i].style.width = statW + "px";
+    var colNums = tbl.querySelectorAll("col.c-num");
+    for(i = 0; i < colNums.length; i++) colNums[i].style.width = (colWs[i] || 8) + "px";
 
-    if (isDlt) {
+    if(isDlt){
       var row1 = document.getElementById("dltRow1");
-      if (row1) {
+      if(row1){
         var col30X = issueW;
-        for (i = 0; i < 29 && i < colWs.length; i++) col30X += colWs[i];
+        for(i = 0; i < 29 && i < colWs.length; i++) col30X += colWs[i];
         addClass(row1, "dlt-aligned");
         var pEl = row1.querySelector(".prize-part");
         var poolEl = row1.querySelector(".pool-part");
-        if (pEl) pEl.style.left = issueW + "px";
-        if (poolEl) poolEl.style.left = col30X + "px";
+        if(pEl) pEl.style.left = issueW + "px";
+        if(poolEl) poolEl.style.left = col30X + "px";
       }
     }
 
@@ -416,127 +432,125 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     var cellW2 = isQxc ? (colWs[numCols - 1] || 13) : cellW1;
 
     var wrapH = scroll.clientHeight;
-    var head1H = Math.max(22, Math.min(36, Math.round(wrapH * 0.025)));
-    var head2H = Math.max(20, Math.min(32, Math.round(wrapH * 0.023)));
+    var head1H = Math.max(22, Math.min(36, Math.round(wrapH * 0.026)));
+    var head2H = Math.max(20, Math.min(32, Math.round(wrapH * 0.024)));
 
     var tr1Th = tbl.querySelectorAll("thead tr:first-child th");
     var tr2Th = tbl.querySelectorAll("thead tr.sub-th th");
-    for (i = 0; i < tr1Th.length; i++) tr1Th[i].style.height = head1H + "px";
-    for (i = 0; i < tr2Th.length; i++) tr2Th[i].style.height = head2H + "px";
+    for(i = 0; i < tr1Th.length; i++) tr1Th[i].style.height = head1H + "px";
+    for(i = 0; i < tr2Th.length; i++){
+      tr2Th[i].style.height = head2H + "px";
+      tr2Th[i].style.top = head1H + "px";
+    }
 
     var bodyRows = tbl.querySelectorAll("tbody tr");
     var totalRows = bodyRows.length || 1;
     var availH = Math.max(180, wrapH - head1H - head2H - 1);
 
-    var baseRowH = Math.max(15, Math.floor(availH / totalRows));
+    var baseRowH = Math.max(14, Math.floor(availH / totalRows));
     var remPx = Math.max(0, availH - baseRowH * totalRows);
 
     var font1 = isQxc
-      ? Math.round(Math.max(10, Math.min(cellW1 * 1.15, baseRowH * 0.60, 28)))
-      : Math.round(Math.max(11, Math.min(cellW1 * 0.88, baseRowH * 0.64, 30)));
+      ? Math.round(Math.max(9, Math.min(cellW1 * 1.15, baseRowH * 0.60, 28)))
+      : Math.round(Math.max(11, Math.min(cellW1 * 0.90, baseRowH * 0.64, 30)));
     var font2 = isQxc
-      ? Math.round(Math.max(8, Math.min(cellW2 * 0.76, baseRowH * 0.56, 24)))
-      : Math.round(Math.max(9, Math.min(cellW1 * 0.76, baseRowH * 0.58, 26)));
+      ? Math.round(Math.max(8, Math.min(cellW2 * 0.78, baseRowH * 0.58, 24)))
+      : Math.round(Math.max(9, Math.min(cellW1 * 0.78, baseRowH * 0.60, 26)));
 
     var subFont1 = isQxc
-      ? Math.round(Math.max(8, Math.min(cellW1 * 0.92, head2H * 0.64, 17)))
-      : Math.round(Math.max(9, Math.min(cellW1 * 0.78, head2H * 0.64, 18)));
+      ? Math.round(Math.max(8, Math.min(cellW1 * 0.95, head2H * 0.64, 17)))
+      : Math.round(Math.max(9, Math.min(cellW1 * 0.80, head2H * 0.64, 18)));
     var subFont2 = isQxc
-      ? Math.round(Math.max(7, Math.min(cellW2 * 0.70, head2H * 0.56, 15)))
-      : Math.round(Math.max(8, Math.min(cellW1 * 0.68, head2H * 0.56, 16)));
+      ? Math.round(Math.max(7, Math.min(cellW2 * 0.72, head2H * 0.58, 15)))
+      : Math.round(Math.max(8, Math.min(cellW1 * 0.70, head2H * 0.56, 16)));
 
     var mainFont = Math.round(Math.max(11, Math.min(head1H * 0.52, 19)));
     var sideFont = isQxc
-      ? Math.round(Math.max(10, Math.min(issueW * 0.40, baseRowH * 0.52, 18)))
-      : Math.round(Math.max(10, Math.min(issueW * 0.27, baseRowH * 0.52, 18)));
-    var winFont = Math.round(Math.max(11, Math.min((winW || 44) * 0.30, baseRowH * 0.56, 20)));
-    var statFont = Math.round(Math.max(10, Math.min((statW || 30) * 0.45, baseRowH * 0.58, 20)));
+      ? Math.round(Math.max(9, Math.min(issueW * 0.40, baseRowH * 0.52, 19)))
+      : Math.round(Math.max(9, Math.min(issueW * 0.27, baseRowH * 0.52, 19)));
+    var winFont = Math.round(Math.max(11, Math.min((winW || 42) * 0.30, baseRowH * 0.56, 20)));
+    var statFont = Math.round(Math.max(10, Math.min((statW || 28) * 0.45, baseRowH * 0.58, 20)));
 
-    for (i = 0; i < tr1Th.length; i++) tr1Th[i].style.fontSize = mainFont + "px";
-    for (i = 0; i < tr2Th.length; i++) {
-      var txt = tr2Th[i].innerText || tr2Th[i].textContent || "";
-      var is2 = txt.length >= 2;
+    for(i = 0; i < tr1Th.length; i++) tr1Th[i].style.fontSize = mainFont + "px";
+    for(i = 0; i < tr2Th.length; i++){
+      var is2 = tr2Th[i].textContent.length >= 2;
       tr2Th[i].style.fontSize = (is2 ? subFont2 : subFont1) + "px";
       tr2Th[i].style.letterSpacing = is2 ? "-0.5px" : "";
     }
 
-    var idx, j;
-    for (idx = 0; idx < bodyRows.length; idx++) {
+    for(var idx = 0; idx < bodyRows.length; idx++){
       var tr = bodyRows[idx];
       var rh = baseRowH + (idx < remPx ? 1 : 0);
       tr.style.height = rh + "px";
       var isTd = tr.querySelector(".col-is");
-      if (isTd) isTd.style.fontSize = sideFont + "px";
+      if(isTd) isTd.style.fontSize = sideFont + "px";
       var winTd = tr.querySelector(".col-win");
-      if (winTd) winTd.style.fontSize = winFont + "px";
+      if(winTd) winTd.style.fontSize = winFont + "px";
       var sts = tr.querySelectorAll(".col-stat");
-      for (j = 0; j < sts.length; j++) sts[j].style.fontSize = statFont + "px";
+      for(var j = 0; j < sts.length; j++) sts[j].style.fontSize = statFont + "px";
       var sps = tr.querySelectorAll(".num, .dlt-r, .dlt-b");
-      for (j = 0; j < sps.length; j++) {
-        var stxt = sps[j].innerText || sps[j].textContent || "";
-        var sis2 = stxt.length >= 2;
-        sps[j].style.fontSize = (sis2 ? font2 : font1) + "px";
-        sps[j].style.letterSpacing = sis2 ? "-0.5px" : "";
+      for(var k = 0; k < sps.length; k++){
+        var sp = sps[k];
+        var sp2 = sp.textContent.length >= 2;
+        sp.style.fontSize = (sp2 ? font2 : font1) + "px";
+        sp.style.letterSpacing = sp2 ? "-0.5px" : "";
       }
     }
+
     scroll.scrollTop = 0;
   }
 
   function render(){
     var card = document.getElementById("card");
     card.className = "card game-" + CUR;
-    if (!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length) {
+    if(!DATA || !DATA.games || !DATA.games[CUR] || !DATA.games[CUR].length){
       card.innerHTML = '<div class="empty">暂无 ' + CFG[CUR].name + ' 数据</div>';
       return;
     }
     var limit = CFG[CUR].limit || 40;
-    var all = DATA.games[CUR];
-    var list = (all.length > limit) ? all.slice(all.length - limit) : all.slice();
+    var arr = DATA.games[CUR];
+    var list = arr.slice(Math.max(0, arr.length - limit));
     var topBanner = bannerHtml();
     var h = "";
-    var i, idx, b, zi, gi, v;
+    var i, idx, b, gi, v, zi;
 
-    if (CUR === "dlt") {
+    if(CUR === "dlt"){
       h = topBanner + '<div class="tbl-scroll"><table><colgroup><col class="c-is">';
-      for (i = 0; i < 47; i++) h += '<col class="c-num">';
+      for(i = 0; i < 47; i++) h += '<col class="c-num">';
       h += '</colgroup><thead><tr>' +
         '<th rowspan="2" class="col-is">期号</th>' +
         '<th colspan="35" class="zone-sep zh0 t0">前区号码分布</th>' +
         '<th colspan="12" class="zone-sep zh1 t1">后区号码分布</th>' +
         '</tr><tr class="sub-th">';
-      for (i = 1; i <= 35; i++) h += '<th class="zs0 ' + (i === 1 ? "zone-sep" : "") + '">' + i + '</th>';
-      for (i = 1; i <= 12; i++) h += '<th class="zs1 ' + (i === 1 ? "zone-sep" : "") + '">' + i + '</th>';
+      for(i = 1; i <= 35; i++) h += '<th class="zs0 ' + (i === 1 ? 'zone-sep' : '') + '">' + i + '</th>';
+      for(i = 1; i <= 12; i++) h += '<th class="zs1 ' + (i === 1 ? 'zone-sep' : '') + '">' + i + '</th>';
       h += '</tr></thead><tbody>';
-
-      for (idx = 0; idx < list.length; idx++) {
+      for(idx = 0; idx < list.length; idx++){
         var r = list[idx];
-        var front = {}, back = {};
-        for (i = 0; i < 5; i++) front[r.n[i]] = true;
-        for (i = 5; i < 7; i++) back[r.n[i]] = true;
-        var clsRow = (((idx + 1) % 5 === 0) ? "g5 " : "") + ((idx % 2 === 1) ? "ev" : "");
+        var front = r.n.slice(0, 5), back = r.n.slice(5, 7);
+        var g5 = ((idx + 1) % 5 === 0) ? "g5" : "";
         var c = (idx % 2 === 0) ? "dlt-b" : "dlt-r";
-        h += '<tr class="' + clsRow + '"><td class="col-is side">' + r.i + '</td>';
-        for (i = 1; i <= 35; i++) {
-          h += '<td class="z0 ' + (i === 1 ? "zone-sep" : "") + '">' + (front[i] ? ('<span class="' + c + '">' + i + '</span>') : "") + '</td>';
+        h += '<tr class="' + g5 + '"><td class="col-is side">' + r.i + '</td>';
+        for(i = 1; i <= 35; i++){
+          h += '<td class="z0 ' + (i === 1 ? 'zone-sep' : '') + '">' + (inArr(front, i) ? ('<span class="' + c + '">' + i + '</span>') : '') + '</td>';
         }
-        for (i = 1; i <= 12; i++) {
-          h += '<td class="z1 ' + (i === 1 ? "zone-sep" : "") + '">' + (back[i] ? ('<span class="' + c + '">' + i + '</span>') : "") + '</td>';
+        for(i = 1; i <= 12; i++){
+          h += '<td class="z1 ' + (i === 1 ? 'zone-sep' : '') + '">' + (inArr(back, i) ? ('<span class="' + c + '">' + i + '</span>') : '') + '</td>';
         }
         h += '</tr>';
       }
-      for (b = 0; b < BLANK_ROWS; b++) {
-        var rIdx = list.length + b;
-        var bCls = (((rIdx + 1) % 5 === 0) ? "g5 " : "") + ((rIdx % 2 === 1) ? "ev" : "");
-        h += '<tr class="' + bCls + '"><td class="col-is side"></td>';
-        for (i = 1; i <= 35; i++) h += '<td class="z0 ' + (i === 1 ? "zone-sep" : "") + '"></td>';
-        for (i = 1; i <= 12; i++) h += '<td class="z1 ' + (i === 1 ? "zone-sep" : "") + '"></td>';
+      for(b = 0; b < BLANK_ROWS; b++){
+        var g5b = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+        h += '<tr class="' + g5b + '"><td class="col-is side"></td>';
+        for(i = 1; i <= 35; i++) h += '<td class="z0 ' + (i === 1 ? 'zone-sep' : '') + '"></td>';
+        for(i = 1; i <= 12; i++) h += '<td class="z1 ' + (i === 1 ? 'zone-sep' : '') + '"></td>';
         h += '</tr>';
       }
       h += '</tbody></table></div>' + bottomHtml();
       card.innerHTML = h;
-    } else if (CUR === "pl3") {
+    } else if(CUR === "pl3"){
       h = topBanner + '<div class="tbl-scroll"><table><colgroup><col class="c-is"><col class="c-win">';
-      for (i = 0; i < 40; i++) h += '<col class="c-num">';
+      for(i = 0; i < 40; i++) h += '<col class="c-num">';
       h += '</colgroup><thead><tr>' +
         '<th rowspan="2" class="col-is">期号</th>' +
         '<th rowspan="2" class="zone-sep zh-win">开奖号</th>' +
@@ -545,122 +559,130 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
         '<th colspan="10" class="zone-sep zh2 t2">第三位</th>' +
         '<th colspan="10" class="zone-sep zh3 t3">组选分布</th>' +
         '</tr><tr class="sub-th">';
-      for (zi = 0; zi < 4; zi++) {
-        for (v = 0; v <= 9; v++) h += '<th class="zs' + zi + ' ' + (v === 0 ? "zone-sep" : "") + '">' + v + '</th>';
+      for(zi = 0; zi < 4; zi++){
+        for(v = 0; v <= 9; v++){
+          h += '<th class="zs' + zi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + v + '</th>';
+        }
       }
       h += '</tr></thead><tbody>';
-      for (idx = 0; idx < list.length; idx++) {
-        var r3 = list[idx];
-        var cls3 = (((idx + 1) % 5 === 0) ? "g5 " : "") + ((idx % 2 === 1) ? "ev" : "");
+      for(idx = 0; idx < list.length; idx++){
+        var rp3 = list[idx];
+        var g5p3 = ((idx + 1) % 5 === 0) ? "g5" : "";
         var cnt = [0,0,0,0,0,0,0,0,0,0];
-        for (i = 0; i < r3.n.length; i++) {
-          if (r3.n[i] >= 0 && r3.n[i] <= 9) cnt[r3.n[i]]++;
+        for(i = 0; i < rp3.n.length; i++){
+          var x = rp3.n[i];
+          if(x >= 0 && x <= 9) cnt[x]++;
         }
-        h += '<tr class="' + cls3 + '"><td class="col-is side">' + r3.i + '</td>';
-        h += '<td class="col-win zone-sep">' + r3.n.join(" ") + '</td>';
-        for (gi = 0; gi < 3; gi++) {
-          for (v = 0; v <= 9; v++) {
-            h += '<td class="z' + gi + ' ' + (v === 0 ? "zone-sep" : "") + '">' + (v === r3.n[gi] ? ('<span class="num t' + gi + '">' + v + '</span>') : "") + '</td>';
+        h += '<tr class="' + g5p3 + '"><td class="col-is side">' + rp3.i + '</td>';
+        h += '<td class="col-win zone-sep">' + rp3.n.join(" ") + '</td>';
+        for(gi = 0; gi < 3; gi++){
+          for(v = 0; v <= 9; v++){
+            h += '<td class="z' + gi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + (v === rp3.n[gi] ? ('<span class="num t' + gi + '">' + v + '</span>') : '') + '</td>';
           }
         }
-        for (v = 0; v <= 9; v++) {
-          var cc = cnt[v];
-          var zcls = cc >= 2 ? "t0" : "t1";
-          h += '<td class="z3 ' + (v === 0 ? "zone-sep" : "") + '">' + (cc > 0 ? ('<span class="num ' + zcls + '">' + v + '</span>') : "") + '</td>';
+        for(v = 0; v <= 9; v++){
+          var cv = cnt[v];
+          var cls3 = cv >= 2 ? "t0" : "t1";
+          h += '<td class="z3 ' + (v === 0 ? 'zone-sep' : '') + '">' + (cv > 0 ? ('<span class="num ' + cls3 + '">' + v + '</span>') : '') + '</td>';
         }
         h += '</tr>';
       }
-      for (b = 0; b < BLANK_ROWS; b++) {
-        var b3Idx = list.length + b;
-        var b3Cls = (((b3Idx + 1) % 5 === 0) ? "g5 " : "") + ((b3Idx % 2 === 1) ? "ev" : "");
-        h += '<tr class="' + b3Cls + '"><td class="col-is side"></td><td class="col-win zone-sep"></td>';
-        for (zi = 0; zi < 4; zi++) {
-          for (v = 0; v <= 9; v++) h += '<td class="z' + zi + ' ' + (v === 0 ? "zone-sep" : "") + '"></td>';
+      for(b = 0; b < BLANK_ROWS; b++){
+        var g5p3b = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+        h += '<tr class="' + g5p3b + '"><td class="col-is side"></td><td class="col-win zone-sep"></td>';
+        for(zi = 0; zi < 4; zi++){
+          for(v = 0; v <= 9; v++) h += '<td class="z' + zi + ' ' + (v === 0 ? 'zone-sep' : '') + '"></td>';
         }
         h += '</tr>';
       }
       h += '</tbody></table></div>' + bottomHtml();
       card.innerHTML = h;
-    } else if (CUR === "pl5") {
+    } else if(CUR === "pl5"){
       var cfg5 = CFG.pl5;
       h = topBanner + '<div class="tbl-scroll"><table><colgroup><col class="c-is">';
-      for (i = 0; i < 50; i++) h += '<col class="c-num">';
+      for(i = 0; i < 50; i++) h += '<col class="c-num">';
       h += '<col class="c-stat"><col class="c-stat"></colgroup><thead><tr><th rowspan="2" class="col-is">期号</th>';
-      for (gi = 0; gi < cfg5.labels.length; gi++) {
+      for(gi = 0; gi < cfg5.labels.length; gi++){
         h += '<th colspan="10" class="zone-sep zh' + gi + ' t' + gi + '">' + cfg5.labels[gi] + '</th>';
       }
       h += '<th rowspan="2" class="zone-sep zh0 t0">跨度</th><th rowspan="2" class="zone-sep zh1 t1">和尾</th></tr><tr class="sub-th">';
-      for (gi = 0; gi < 5; gi++) {
-        for (v = 0; v <= 9; v++) h += '<th class="zs' + gi + ' ' + (v === 0 ? "zone-sep" : "") + '">' + v + '</th>';
+      for(gi = 0; gi < 5; gi++){
+        for(v = 0; v <= 9; v++) h += '<th class="zs' + gi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + v + '</th>';
       }
       h += '</tr></thead><tbody>';
-      for (idx = 0; idx < list.length; idx++) {
-        var r5 = list[idx];
-        var cls5 = (((idx + 1) % 5 === 0) ? "g5 " : "") + ((idx % 2 === 1) ? "ev" : "");
-        var mn = Math.min.apply(null, r5.n);
-        var mx = Math.max.apply(null, r5.n);
-        var span = mx - mn;
-        var tail = (r5.n[0] + r5.n[1] + r5.n[2] + r5.n[3] + r5.n[4]) % 10;
-        h += '<tr class="' + cls5 + '"><td class="col-is side">' + r5.i + '</td>';
-        for (gi = 0; gi < r5.n.length; gi++) {
-          for (v = 0; v <= 9; v++) {
-            h += '<td class="z' + gi + ' ' + (v === 0 ? "zone-sep" : "") + '">' + (v === r5.n[gi] ? ('<span class="num t' + gi + '">' + v + '</span>') : "") + '</td>';
+      for(idx = 0; idx < list.length; idx++){
+        var rp5 = list[idx];
+        var g5p5 = ((idx + 1) % 5 === 0) ? "g5" : "";
+        var span = Math.max.apply(null, rp5.n) - Math.min.apply(null, rp5.n);
+        var tail = (rp5.n[0] + rp5.n[1] + rp5.n[2] + rp5.n[3] + rp5.n[4]) % 10;
+        h += '<tr class="' + g5p5 + '"><td class="col-is side">' + rp5.i + '</td>';
+        for(gi = 0; gi < rp5.n.length; gi++){
+          var num5 = rp5.n[gi];
+          for(v = 0; v <= 9; v++){
+            h += '<td class="z' + gi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + (v === num5 ? ('<span class="num t' + gi + '">' + v + '</span>') : '') + '</td>';
           }
         }
         h += '<td class="z0 zone-sep col-stat t0">' + span + '</td>';
         h += '<td class="z1 zone-sep col-stat t1">' + tail + '</td>';
         h += '</tr>';
       }
-      for (b = 0; b < BLANK_ROWS; b++) {
-        var b5Idx = list.length + b;
-        var b5Cls = (((b5Idx + 1) % 5 === 0) ? "g5 " : "") + ((b5Idx % 2 === 1) ? "ev" : "");
-        h += '<tr class="' + b5Cls + '"><td class="col-is side"></td>';
-        for (gi = 0; gi < 5; gi++) {
-          for (v = 0; v <= 9; v++) h += '<td class="z' + gi + ' ' + (v === 0 ? "zone-sep" : "") + '"></td>';
+      for(b = 0; b < BLANK_ROWS; b++){
+        var g5p5b = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+        h += '<tr class="' + g5p5b + '"><td class="col-is side"></td>';
+        for(gi = 0; gi < 5; gi++){
+          for(v = 0; v <= 9; v++) h += '<td class="z' + gi + ' ' + (v === 0 ? 'zone-sep' : '') + '"></td>';
         }
         h += '<td class="z0 zone-sep col-stat"></td><td class="z1 zone-sep col-stat"></td></tr>';
       }
       h += '</tbody></table></div>' + bottomHtml();
       card.innerHTML = h;
     } else {
-      var cfgQ = CFG[CUR];
+      var cfg = CFG[CUR];
+      var isQxc = (cfg.type === "qxc");
       var totalNumCols = 0;
-      for (i = 0; i < cfgQ.max.length; i++) totalNumCols += (cfgQ.max[i] + 1);
+      for(i = 0; i < cfg.max.length; i++) totalNumCols += (cfg.max[i] + 1);
       h = topBanner + '<div class="tbl-scroll"><table><colgroup><col class="c-is">';
-      for (i = 0; i < totalNumCols; i++) h += '<col class="c-num">';
+      for(i = 0; i < totalNumCols; i++) h += '<col class="c-num">';
       h += '</colgroup><thead><tr><th rowspan="2" class="col-is">期号</th>';
-      for (gi = 0; gi < cfgQ.labels.length; gi++) {
-        var ziq = gi % 2;
-        h += '<th colspan="' + (cfgQ.max[gi] + 1) + '" class="zone-sep zh' + ziq + ' t' + ziq + '">' + cfgQ.labels[gi] + '</th>';
+      for(gi = 0; gi < cfg.labels.length; gi++){
+        zi = isQxc ? (gi % 2) : (gi % 5);
+        var cls = isQxc ? ("t" + (gi % 2)) : ("t" + (gi % 5));
+        h += '<th colspan="' + (cfg.max[gi] + 1) + '" class="zone-sep zh' + zi + ' ' + cls + '">' + cfg.labels[gi] + '</th>';
       }
       h += '</tr><tr class="sub-th">';
-      for (gi = 0; gi < cfgQ.max.length; gi++) {
-        var zis = gi % 2;
-        for (v = 0; v <= cfgQ.max[gi]; v++) h += '<th class="zs' + zis + ' ' + (v === 0 ? "zone-sep" : "") + '">' + v + '</th>';
+      for(gi = 0; gi < cfg.max.length; gi++){
+        zi = isQxc ? (gi % 2) : (gi % 5);
+        for(v = 0; v <= cfg.max[gi]; v++){
+          h += '<th class="zs' + zi + ' ' + (v === 0 ? 'zone-sep' : '') + '">' + v + '</th>';
+        }
       }
       h += '</tr></thead><tbody>';
-      for (idx = 0; idx < list.length; idx++) {
+      for(idx = 0; idx < list.length; idx++){
         var rq = list[idx];
-        var clsq = (((idx + 1) % 5 === 0) ? "g5 " : "") + ((idx % 2 === 1) ? "ev" : "");
+        var g5q = ((idx + 1) % 5 === 0) ? "g5" : "";
         var qxcNum = (idx % 2 === 0) ? "t1" : "t0";
-        var issueTxt = (String(rq.i).length >= 5) ? String(rq.i).slice(2) : rq.i;
-        h += '<tr class="' + clsq + '"><td class="col-is side">' + issueTxt + '</td>';
-        for (gi = 0; gi < rq.n.length; gi++) {
-          var zic = gi % 2;
-          for (v = 0; v <= cfgQ.max[gi]; v++) {
-            var bd = "z" + zic + (v === 0 ? " zone-sep" : "");
-            h += '<td class="' + bd + '">' + (v === rq.n[gi] ? ('<span class="num ' + qxcNum + '">' + v + '</span>') : "") + '</td>';
+        var iStr = String(rq.i);
+        var issueTxt = (isQxc && iStr.length >= 5) ? iStr.slice(2) : rq.i;
+        h += '<tr class="' + g5q + '"><td class="col-is side">' + issueTxt + '</td>';
+        for(gi = 0; gi < rq.n.length; gi++){
+          var numq = rq.n[gi];
+          zi = isQxc ? (gi % 2) : (gi % 5);
+          var nc = isQxc ? qxcNum : ("t" + (gi % 5));
+          for(v = 0; v <= cfg.max[gi]; v++){
+            var bd = "z" + zi + (v === 0 ? " zone-sep" : "");
+            h += '<td class="' + bd + '">' + (v === numq ? ('<span class="num ' + nc + '">' + v + '</span>') : '') + '</td>';
           }
         }
         h += '</tr>';
       }
-      for (b = 0; b < BLANK_ROWS; b++) {
-        var bqIdx = list.length + b;
-        var bqCls = (((bqIdx + 1) % 5 === 0) ? "g5 " : "") + ((bqIdx % 2 === 1) ? "ev" : "");
-        h += '<tr class="' + bqCls + '"><td class="col-is side"></td>';
-        for (gi = 0; gi < cfgQ.max.length; gi++) {
-          var zib = gi % 2;
-          for (v = 0; v <= cfgQ.max[gi]; v++) h += '<td class="z' + zib + ' ' + (v === 0 ? "zone-sep" : "") + '"></td>';
+      for(b = 0; b < BLANK_ROWS; b++){
+        var g5qb = ((list.length + b + 1) % 5 === 0) ? "g5" : "";
+        h += '<tr class="' + g5qb + '"><td class="col-is side"></td>';
+        for(gi = 0; gi < cfg.max.length; gi++){
+          zi = isQxc ? (gi % 2) : (gi % 5);
+          for(v = 0; v <= cfg.max[gi]; v++){
+            h += '<td class="z' + zi + ' ' + (v === 0 ? 'zone-sep' : '') + '"></td>';
+          }
         }
         h += '</tr>';
       }
@@ -669,20 +691,56 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     }
 
     fitTVLayout();
-    setTimeout(fitTVLayout, 20);
+    raf(fitTVLayout);
   }
 
   var idleTimer = null;
   function resetIdle(){
-    if (idleTimer) clearTimeout(idleTimer);
+    clearTimeout(idleTimer);
     idleTimer = setTimeout(function(){
       var st = document.getElementById("stage");
-      if (!hasClass(st, "hide-top")) hideTop();
+      if(!hasClass(st, "hide-top")) hideTop();
     }, IDLE_MS);
   }
 
+  function findGameBtn(el){
+    while(el && el !== document){
+      if(el.getAttribute && el.getAttribute("data-game")) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+  function inTopbar(el){
+    while(el && el !== document){
+      if(el.id === "topbar") return true;
+      el = el.parentNode;
+    }
+    return false;
+  }
+
+  document.getElementById("gameBtns").addEventListener("click", function(e){
+    var b = findGameBtn(e.target);
+    if(b){
+      resetIdle();
+      setGame(b.getAttribute("data-game"));
+    }
+  });
+
+  document.getElementById("ref").onclick = function(){
+    resetIdle();
+    location.replace(location.pathname + "?v=" + Date.now() + "#" + CUR);
+  };
+
+  document.getElementById("rot").onclick = function(){
+    resetIdle();
+    ROT = (ROT + 90) % 360;
+    try{ localStorage.setItem("ticai_rot", String(ROT)); }catch(e){}
+    applyRotate();
+    setTimeout(fitTVLayout, 30);
+  };
+
   function showTop(){
-    remClass(document.getElementById("stage"), "hide-top");
+    removeClass(document.getElementById("stage"), "hide-top");
     setTimeout(fitTVLayout, 30);
   }
   function hideTop(){
@@ -690,127 +748,111 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
     setTimeout(fitTVLayout, 30);
   }
 
-  document.getElementById("gameBtns").onclick = function(e){
-    var evt = e || window.event;
-    var el = evt.target || evt.srcElement;
-    while (el && el.id !== "gameBtns") {
-      var g = el.getAttribute && el.getAttribute("data-game");
-      if (g) {
-        resetIdle();
-        setGame(g);
-        return;
-      }
-      el = el.parentNode;
-    }
+  document.getElementById("home").onclick = function(){
+    resetIdle();
+    location.href = "./index.html?reset=1";
   };
 
-  document.getElementById("ref").onclick = function(){
-    resetIdle();
-    location.replace(location.pathname + "?v=" + (new Date().getTime()) + "#" + CUR);
-  };
-
-  document.getElementById("rot").onclick = function(){
-    resetIdle();
-    ROT = (ROT + 90) % 360;
-    try { localStorage.setItem("ticai_rot", String(ROT)); } catch (e) {}
-    applyRotate();
-    setTimeout(fitTVLayout, 30);
-  };
-
-  document.getElementById("fs").onclick = function(){
-    resetIdle();
+  document.addEventListener("click", function(e){
     var st = document.getElementById("stage");
-    if (!hasClass(st, "hide-top")) {
-      if (document.documentElement.requestFullscreen) {
-        try { document.documentElement.requestFullscreen(); } catch (e) {}
-      }
-      hideTop();
-    } else {
-      if (document.exitFullscreen) {
-        try { document.exitFullscreen(); } catch (e) {}
-      }
+    if(hasClass(st, "hide-top") && !inTopbar(e.target)){
       showTop();
     }
-  };
-
-  document.onclick = function(e){
-    var evt = e || window.event;
-    var el = evt.target || evt.srcElement;
-    var inTop = false;
-    while (el) {
-      if (el.id === "topbar") { inTop = true; break; }
-      el = el.parentNode;
-    }
-    var st = document.getElementById("stage");
-    if (hasClass(st, "hide-top") && !inTop) showTop();
     resetIdle();
-  };
+  });
+  document.addEventListener("touchstart", function(){
+    var st = document.getElementById("stage");
+    if(hasClass(st, "hide-top")) showTop();
+    resetIdle();
+  });
 
-  var navBtns = document.getElementById("topbar").getElementsByTagName("button");
+  // 电视遥控器导航
+  var navNodeList = document.querySelectorAll("#topbar button.btn");
+  var NAV_ELS = [];
+  for(var ni = 0; ni < navNodeList.length; ni++) NAV_ELS.push(navNodeList[ni]);
   var navIdx = 0;
+
   function setNavFocus(i){
-    if (!navBtns.length) return;
-    navIdx = (i + navBtns.length) % navBtns.length;
-    var j;
-    for (j = 0; j < navBtns.length; j++) setClass(navBtns[j], "remote-focus", j === navIdx);
-    try { navBtns[navIdx].focus(); } catch (e) {}
+    navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
+    for(var j = 0; j < NAV_ELS.length; j++){
+      toggleClass(NAV_ELS[j], "remote-focus", j === navIdx);
+    }
+    try{ NAV_ELS[navIdx].focus(); }catch(e){}
   }
 
-  document.onkeydown = function(e){
-    var evt = e || window.event;
-    var code = evt.keyCode || evt.which || 0;
-    var isEnter = (code === 13 || code === 23 || code === 66);
-    var isSpace = (code === 32);
-    var isBack = (code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
-    var isLeft = (code === 37 || code === 21);
-    var isRight = (code === 39 || code === 22);
-    var isUp = (code === 38 || code === 19);
-    var isDown = (code === 40 || code === 20);
-    if (!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
+  for(var nj = 0; nj < NAV_ELS.length; nj++){
+    (function(el, idx){
+      el.addEventListener("focus", function(){
+        navIdx = idx;
+        for(var j = 0; j < NAV_ELS.length; j++){
+          toggleClass(NAV_ELS[j], "remote-focus", j === idx);
+        }
+      });
+    })(NAV_ELS[nj], nj);
+  }
+
+  document.addEventListener("keydown", function(e){
+    var k = e.key || "";
+    var code = e.keyCode || e.which || 0;
+    var isEnter = (k === "Enter" || code === 13 || code === 23 || code === 66);
+    var isSpace = (k === " " || k === "Spacebar" || code === 32);
+    var isBack = (k === "Escape" || k === "Backspace" || k === "GoBack" || code === 27 || code === 4 || code === 111 || code === 461 || code === 10009);
+    var isLeft = (k === "ArrowLeft" || code === 37 || code === 21);
+    var isRight = (k === "ArrowRight" || code === 39 || code === 22);
+    var isUp = (k === "ArrowUp" || code === 38 || code === 19);
+    var isDown = (k === "ArrowDown" || code === 40 || code === 20);
+    if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
 
     resetIdle();
     var st = document.getElementById("stage");
-    if (hasClass(st, "hide-top")) {
+    if(hasClass(st, "hide-top")){
       showTop();
       setNavFocus(navIdx);
-      return false;
+      if(e.preventDefault) e.preventDefault();
+      return;
     }
-    if (isBack) {
-      if (document.exitFullscreen) { try { document.exitFullscreen(); } catch (err) {} }
+
+    if(isBack){
       hideTop();
-      return false;
+      return;
     }
-    if (isLeft || isUp) { setNavFocus(navIdx - 1); return false; }
-    if (isRight || isDown) { setNavFocus(navIdx + 1); return false; }
-    if (isEnter || isSpace) {
-      navBtns[navIdx].click();
-      return false;
+    if(isLeft || isUp){
+      setNavFocus(navIdx - 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isRight || isDown){
+      setNavFocus(navIdx + 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isEnter || isSpace){
+      NAV_ELS[navIdx].click();
+      if(e.preventDefault) e.preventDefault();
     }
-  };
+  });
 
   var rTimer = null;
-  window.onresize = function(){
+  window.addEventListener("resize", function(){
     applyRotate();
-    if (rTimer) clearTimeout(rTimer);
+    clearTimeout(rTimer);
     rTimer = setTimeout(fitTVLayout, 80);
-  };
+  });
 
-  function load(){
+  function load(isManual){
+    var refBtn = document.getElementById("ref");
+    if(isManual && refBtn) refBtn.textContent = "刷新中";
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", "./data.json?t=" + (new Date().getTime()), true);
+    xhr.open("GET", "./data.json?t=" + Date.now(), true);
     xhr.onreadystatechange = function(){
-      if (xhr.readyState === 4) {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            DATA = JSON.parse(xhr.responseText);
-            renderTabs();
-            render();
-          } catch (e) {
-            if (!DATA) document.getElementById("card").innerHTML = '<div class="empty">数据解析失败，请点击刷新</div>';
-          }
-        } else if (!DATA) {
-          document.getElementById("card").innerHTML = '<div class="empty">加载数据失败，请点击刷新重试</div>';
-        }
+      if(xhr.readyState !== 4) return;
+      if(refBtn) refBtn.textContent = "刷新";
+      if(xhr.status >= 200 && xhr.status < 300){
+        try{
+          DATA = JSON.parse(xhr.responseText);
+          renderTabs();
+          render();
+          return;
+        }catch(e){}
+      }
+      if(!DATA){
+        document.getElementById("card").innerHTML = '<div class="empty">加载数据失败，请刷新重试</div>';
       }
     };
     xhr.send();
@@ -818,8 +860,8 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
 
   applyRotate();
   renderTabs();
-  load();
-  setInterval(load, 10 * 60 * 1000);
+  load(false);
+  setInterval(function(){ load(false); }, 10 * 60 * 1000);
   resetIdle();
 })();
 </script>
