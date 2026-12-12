@@ -1,9 +1,9 @@
 name: 每日更新开奖数据
 on:
   schedule:
-    - cron: '0 1 * * *'   # 北京时间 09:00
-    - cron: '0 4 * * *'   # 北京时间 12:00
-    - cron: '0 8 * * *'   # 北京时间 16:00
+    - cron: '18 23 * * *'  # 北京时间 07:18
+    - cron: '30 3 * * *'   # 北京时间 11:30
+    - cron: '4 8 * * *'    # 北京时间 16:04
   workflow_dispatch:
 permissions:
   contents: write
