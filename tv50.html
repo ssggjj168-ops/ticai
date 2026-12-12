@@ -137,6 +137,7 @@ tbody tr.g5 td{border-bottom:1.5px solid #8b9bb0}
       <button class="btn" data-game="pl5">排列五</button>
     </div>
     <div class="btn-grp" id="ctrlBtns">
+      <button class="btn" id="ref">刷新</button>
       <button class="btn" id="rot">旋转</button>
       <button class="btn" id="fs">全屏</button>
     </div>
@@ -232,8 +233,8 @@ function applyRotate(){
   var compact = sz.w < 780;
   var allBtns = document.querySelectorAll("#topbar button.btn");
   for(var i = 0; i < allBtns.length; i++){
-    allBtns[i].style.fontSize = compact ? "12px" : "15px";
-    allBtns[i].style.padding = compact ? "4px 8px" : "5px 14px";
+    allBtns[i].style.fontSize = compact ? "11px" : "15px";
+    allBtns[i].style.padding = compact ? "4px 6px" : "5px 14px";
     allBtns[i].style.marginRight = (i === allBtns.length - 1) ? "0" : (compact ? "4px" : "8px");
   }
 }
@@ -607,6 +608,12 @@ for(var gbIdx = 0; gbIdx < gameBtnList.length; gbIdx++){
     btn.onclick = function(){ setGame(btn.getAttribute("data-game")); };
   })(gameBtnList[gbIdx]);
 }
+
+document.getElementById("ref").onclick = function(){
+  var q = location.search.replace(/([?&])t=\d+/g, "").replace(/[?&]$/, "");
+  var sep = (q.indexOf("?") === -1) ? "?" : "&";
+  location.replace(location.pathname + q + sep + "t=" + new Date().getTime() + location.hash);
+};
 
 document.getElementById("rot").onclick = function(){
   ROT = (ROT + 90) % 360;
