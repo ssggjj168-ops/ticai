@@ -1,250 +1,282 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>选择电视尺寸 - 体彩走势图</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f172a;
-      color: #ffffff;
-      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-    }
-    #stage {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      -webkit-box-pack: center;
-      -webkit-flex-pack: center;
-      justify-content: center;
-      -webkit-box-align: center;
-      -webkit-flex-align: center;
-      align-items: center;
-      padding: 24px;
-    }
-    .box {
-      text-align: center;
-      width: 100%;
-      max-width: 520px;
-    }
-    .title {
-      font-size: 32px;
-      font-weight: 700;
-      margin-bottom: 12px;
-      letter-spacing: 2px;
-    }
-    .desc {
-      font-size: 15px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      margin-bottom: 28px;
-    }
-    .btn-col {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      -webkit-box-align: center;
-      -webkit-flex-align: center;
-      align-items: center;
-    }
-    .pick-btn {
-      width: 85%;
-      max-width: 360px;
-      background: #1e293b;
-      color: #ffffff;
-      border: 3px solid #475569;
-      border-radius: 14px;
-      padding: 22px 24px;
-      margin-bottom: 18px;
-      font-size: 26px;
-      font-weight: 700;
-      cursor: pointer;
-      outline: none;
-    }
-    .pick-btn small {
-      display: block;
-      margin-top: 6px;
-      font-size: 14px;
-      font-weight: 400;
-      color: #94a3b8;
-    }
-    .pick-btn.rot-small {
-      padding: 12px 20px;
-      font-size: 16px;
-      margin-top: 8px;
-      margin-bottom: 0;
-      width: auto;
-      min-width: 160px;
-    }
-    .pick-btn.focus,
-    .pick-btn:focus {
-      background: #b91c1c;
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.35);
-    }
-    .pick-btn.focus small,
-    .pick-btn:focus small {
-      color: #fde68a;
-    }
-  </style>
+<meta charset="utf-8">
+<title>体彩走势图 - 选择显示模式</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;
+  height:100%;
+  overflow:hidden;
+  background:#0f172a;
+  color:#ffffff;
+  font-family:"Roboto","Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  width:100vw;
+  height:100vh;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  -webkit-align-items:center;
+  align-items:center;
+  -webkit-justify-content:center;
+  justify-content:center;
+  padding:24px 20px;
+  background:radial-gradient(circle at 50% 25%,#1e3a5f 0%,#0f172a 70%);
+}
+.title{
+  font-size:32px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-align:center;
+  margin:0 0 10px 0;
+}
+.sub{
+  font-size:15px;
+  color:#cbd5e1;
+  text-align:center;
+  line-height:1.6;
+  margin:0 0 26px 0;
+}
+.menu{
+  width:100%;
+  max-width:440px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-flex-direction:column;
+  flex-direction:column;
+  gap:16px;
+}
+button.card-btn{
+  width:100%;
+  padding:20px 24px;
+  border-radius:14px;
+  border:2px solid rgba(148,163,184,.55);
+  background:rgba(255,255,255,.08);
+  color:#ffffff;
+  font:inherit;
+  text-align:center;
+  cursor:pointer;
+  outline:none;
+}
+button.card-btn .big{
+  display:block;
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:2px;
+  line-height:1.25;
+}
+button.card-btn .desc{
+  display:block;
+  margin-top:6px;
+  font-size:15px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+button.card-btn.on,
+button.card-btn:focus{
+  background:#ef4444;
+  border-color:#facc15;
+  box-shadow:0 0 0 4px rgba(250,204,21,.35);
+}
+.rot-wrap{
+  margin-top:22px;
+  display:-webkit-flex;
+  display:flex;
+  -webkit-justify-content:center;
+  justify-content:center;
+}
+button.rot-btn{
+  padding:11px 24px;
+  border-radius:10px;
+  border:2px solid rgba(148,163,184,.65);
+  background:rgba(255,255,255,.10);
+  color:#ffffff;
+  font:inherit;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  outline:none;
+}
+button.rot-btn.on,
+button.rot-btn:focus{
+  background:#2563eb;
+  border-color:#facc15;
+  box-shadow:0 0 0 4px rgba(250,204,21,.35);
+}
+.loading-tip{
+  display:none;
+  font-size:22px;
+  font-weight:700;
+  color:#e2e8f0;
+  text-align:center;
+}
+</style>
 </head>
 <body>
-  <div id="stage">
-    <div class="box" id="box">
-      <div class="title">请选择当前电视尺寸</div>
-      <div class="desc">选择后将自动记住，下次打开直接进入<br>（遥控器上下键切换，确认键进入）</div>
-      <div class="btn-col">
-        <button class="pick-btn focus" id="btn65" data-mode="65">
-          65 寸电视
-          <small>大屏标准版</small>
-        </button>
-        <button class="pick-btn" id="btn50" data-mode="50">
-          50 寸电视
-          <small>海信 / 窄屏适配版</small>
-        </button>
-        <button class="pick-btn rot-small" id="btnRot" data-mode="rot">
-          旋转方向 (90°)
-        </button>
-      </div>
+<div id="stage">
+  <div id="picker">
+    <h1 class="title">请选择当前电视尺寸</h1>
+    <p class="sub">选择后将自动记住，下次打开直接进入<br>（遥控器上下键切换，确认键进入）</p>
+    <div class="menu" id="menu">
+      <button class="card-btn on" data-mode="65">
+        <span class="big">65 寸电视</span>
+        <span class="desc">大屏标准版</span>
+      </button>
+      <button class="card-btn" data-mode="50">
+        <span class="big">50 寸电视</span>
+        <span class="desc">窄屏适配版</span>
+      </button>
+      <button class="card-btn" data-mode="poster">
+        <span class="big">海报机</span>
+        <span class="desc">宣传海报轮播</span>
+      </button>
+    </div>
+    <div class="rot-wrap">
+      <button class="rot-btn" id="rotBtn">旋转方向 (90°)</button>
     </div>
   </div>
+  <div class="loading-tip" id="loadingTip">正在进入...</div>
+</div>
+<script>
+(function(){
+  function getParam(name){
+    var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search || "");
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+  }
 
-  <script>
-    (function () {
-      var search = location.search || "";
-      if (search.indexOf("reset=1") !== -1) {
-        try { localStorage.removeItem("ticai_tv_mode"); } catch (e) {}
-      }
+  function goMode(mode){
+    if(mode === "65"){
+      try{ localStorage.setItem("ticai_tv_mode", "65"); }catch(e){}
+      location.replace("./tv65.html");
+      return true;
+    }
+    if(mode === "50"){
+      try{ localStorage.setItem("ticai_tv_mode", "50"); }catch(e){}
+      location.replace("./tv50.html");
+      return true;
+    }
+    if(mode === "poster"){
+      try{ localStorage.setItem("ticai_tv_mode", "poster"); }catch(e){}
+      location.replace("./poster.html");
+      return true;
+    }
+    return false;
+  }
 
-      var rot = -1;
-      try {
-        var sr = parseInt(localStorage.getItem("ticai_rot"), 10);
-        if (sr === 0 || sr === 90 || sr === 180 || sr === 270) rot = sr;
-      } catch (e) {}
-      if (rot === -1) {
-        var vw0 = window.innerWidth || 1080;
-        var vh0 = window.innerHeight || 1920;
-        rot = (vw0 > vh0) ? 90 : 0;
-      }
+  var qTv = getParam("tv");
+  var qReset = getParam("reset");
+  if(qTv && goMode(qTv)) return;
 
-      var stage = document.getElementById("stage");
-      var box = document.getElementById("box");
-      var btnRot = document.getElementById("btnRot");
+  if(!qReset){
+    var saved = "";
+    try{ saved = localStorage.getItem("ticai_tv_mode") || ""; }catch(e){}
+    if(saved === "65" || saved === "50" || saved === "poster"){
+      document.getElementById("picker").style.display = "none";
+      document.getElementById("loadingTip").style.display = "block";
+      goMode(saved);
+      return;
+    }
+  }
 
-      function applyRot() {
-        var vw = window.innerWidth || document.documentElement.clientWidth || 1080;
-        var vh = window.innerHeight || document.documentElement.clientHeight || 1920;
-        var swapped = (rot === 90 || rot === 270);
-        stage.style.display = "-webkit-box";
-        stage.style.display = "-webkit-flex";
-        stage.style.display = "flex";
-        stage.style.width = (swapped ? vh : vw) + "px";
-        stage.style.height = (swapped ? vw : vh) + "px";
-        var tf = "translate(-50%, -50%) rotate(" + rot + "deg)";
-        stage.style.webkitTransform = tf;
-        stage.style.transform = tf;
-        if (btnRot) btnRot.innerHTML = "旋转方向 (" + rot + "°)";
-      }
+  var ROT = -1;
+  try{ ROT = parseInt(localStorage.getItem("ticai_rot") || "-1", 10); }catch(e){}
+  if(ROT !== 0 && ROT !== 90 && ROT !== 180 && ROT !== 270){
+    ROT = (window.innerWidth > window.innerHeight) ? 90 : 0;
+  }
 
-      function go(mode) {
-        var cleanSearch = search.replace(/([?&])(reset=1|tv=(50|65))(&|$)/g, "$1").replace(/[?&]$/, "");
-        var target = (mode === "50") ? "tv50.html" : "tv65.html";
-        var dest = target + cleanSearch + location.hash;
+  function applyRotate(){
+    var s = document.getElementById("stage");
+    var b = document.getElementById("rotBtn");
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var swapped = (ROT === 90 || ROT === 270);
+    var w = Math.floor((swapped ? vh : vw) / 2) * 2;
+    var h = Math.floor((swapped ? vw : vh) / 2) * 2;
+    s.style.width = w + "px";
+    s.style.height = h + "px";
+    if(ROT === 90 || ROT === 270){
+      s.style.position = "fixed";
+      s.style.top = "50%";
+      s.style.left = "50%";
+      s.style.webkitTransform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+      s.style.transform = "translate3d(-50%, -50%, 0) rotate(" + ROT + "deg)";
+    } else if(ROT === 180){
+      s.style.position = "fixed";
+      s.style.top = "0";
+      s.style.left = "0";
+      s.style.webkitTransform = "rotate(180deg)";
+      s.style.transform = "rotate(180deg)";
+    } else {
+      s.style.position = "static";
+      s.style.top = "";
+      s.style.left = "";
+      s.style.webkitTransform = "none";
+      s.style.transform = "none";
+    }
+    b.textContent = "旋转方向 (" + ROT + "°)";
+  }
 
-        applyRot();
-        box.innerHTML = '<div class="title">正在进入 ' + mode + ' 寸版...</div><div class="desc">请稍候</div>';
+  var btns = [];
+  var cardBtns = document.querySelectorAll("#menu button.card-btn");
+  for(var i = 0; i < cardBtns.length; i++) btns.push(cardBtns[i]);
+  var rotBtn = document.getElementById("rotBtn");
+  btns.push(rotBtn);
 
-        setTimeout(function () {
-          try { location.replace(dest); } catch (e) { location.href = dest; }
-        }, 50);
+  var focusIdx = 0;
+  function setFocus(idx){
+    focusIdx = (idx + btns.length) % btns.length;
+    for(var j = 0; j < btns.length; j++){
+      var el = btns[j];
+      var cls = el.className.replace(/\bon\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      el.className = (j === focusIdx) ? (cls + " on") : cls;
+    }
+    try{ btns[focusIdx].focus(); }catch(e){}
+  }
 
-        setTimeout(function () {
-          box.innerHTML = '<div class="title">未检测到页面跳转</div>' +
-            '<div class="desc">请确认 GitHub 仓库根目录已上传 ' + target + ' 且部署完成</div>' +
-            '<div class="btn-col">' +
-            '<button class="pick-btn focus" id="retryBtn">重新进入 ' + mode + ' 寸版</button>' +
-            '<button class="pick-btn rot-small" id="resetBtn">重新选择尺寸</button>' +
-            '</div>';
-          document.getElementById("retryBtn").onclick = function () { location.href = dest; };
-          document.getElementById("resetBtn").onclick = function () {
-            try { localStorage.removeItem("ticai_tv_mode"); } catch (e) {}
-            location.replace("index.html");
-          };
-        }, 2500);
-      }
-
-      var m = search.match(/[?&]tv=(50|65)/);
-      if (m) {
-        try { localStorage.setItem("ticai_tv_mode", m[1]); } catch (e) {}
-        go(m[1]);
-        return;
-      }
-
-      var saved = "";
-      try { saved = localStorage.getItem("ticai_tv_mode") || ""; } catch (e) {}
-      if (saved === "50" || saved === "65") {
-        go(saved);
-        return;
-      }
-
-      var btns = [
-        document.getElementById("btn65"),
-        document.getElementById("btn50"),
-        btnRot
-      ];
-      var idx = 0;
-
-      function updateFocus(i) {
-        idx = (i + btns.length) % btns.length;
-        for (var j = 0; j < btns.length; j++) {
-          var base = (j === 2) ? "pick-btn rot-small" : "pick-btn";
-          btns[j].className = (j === idx) ? (base + " focus") : base;
-        }
-        try { btns[idx].focus(); } catch (e) {}
-      }
-
-      function choose(mode) {
-        if (mode === "rot") {
-          rot = (rot + 90) % 360;
-          try { localStorage.setItem("ticai_rot", String(rot)); } catch (e) {}
-          applyRot();
-          return;
-        }
-        try { localStorage.setItem("ticai_tv_mode", mode); } catch (e) {}
-        go(mode);
-      }
-
-      btns[0].onclick = function () { choose("65"); };
-      btns[1].onclick = function () { choose("50"); };
-      btns[2].onclick = function () { choose("rot"); };
-
-      document.onkeydown = function (e) {
-        var evt = e || window.event;
-        var code = evt.keyCode || evt.which || 0;
-        if (code === 37 || code === 38 || code === 21 || code === 19) {
-          updateFocus(idx - 1);
-          return false;
-        } else if (code === 39 || code === 40 || code === 22 || code === 20) {
-          updateFocus(idx + 1);
-          return false;
-        } else if (code === 13 || code === 23 || code === 66 || code === 32) {
-          choose(btns[idx].getAttribute("data-mode"));
-          return false;
-        }
+  for(var k = 0; k < cardBtns.length; k++){
+    (function(btn, idx){
+      btn.onclick = function(){
+        setFocus(idx);
+        goMode(btn.getAttribute("data-mode"));
       };
+    })(cardBtns[k], k);
+  }
 
-      window.onresize = applyRot;
-      applyRot();
-      updateFocus(0);
-    })();
-  </script>
+  rotBtn.onclick = function(){
+    setFocus(btns.length - 1);
+    ROT = (ROT + 90) % 360;
+    try{ localStorage.setItem("ticai_rot", String(ROT)); }catch(e){}
+    applyRotate();
+  };
+
+  document.addEventListener("keydown", function(e){
+    var key = e.key || "";
+    var code = e.keyCode || e.which || 0;
+    var isUp = (key === "ArrowUp" || key === "ArrowLeft" || code === 38 || code === 37 || code === 19 || code === 21);
+    var isDown = (key === "ArrowDown" || key === "ArrowRight" || code === 40 || code === 39 || code === 20 || code === 22);
+    var isEnter = (key === "Enter" || key === " " || code === 13 || code === 23 || code === 66 || code === 32);
+
+    if(isUp){
+      setFocus(focusIdx - 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isDown){
+      setFocus(focusIdx + 1);
+      if(e.preventDefault) e.preventDefault();
+    } else if(isEnter){
+      btns[focusIdx].click();
+      if(e.preventDefault) e.preventDefault();
+    }
+  });
+
+  window.addEventListener("resize", applyRotate);
+  applyRotate();
+  setFocus(0);
+})();
+</script>
 </body>
 </html>
