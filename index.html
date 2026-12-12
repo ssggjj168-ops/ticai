@@ -20,7 +20,7 @@
   </style>
 </head>
 <body>
-  <div>正在匹配电视屏幕...</div>
+  <div>正在加载体彩走势图...</div>
   <script>
     (function () {
       var mode = "";
@@ -34,14 +34,7 @@
       }
       if (!mode) {
         var ua = (navigator.userAgent || "").toLowerCase();
-        if (ua.indexOf("hisense") !== -1) {
-          mode = "50";
-        } else if (ua.indexOf("haier") !== -1) {
-          mode = "65";
-        } else {
-          var sw = Math.min(screen.width || window.innerWidth, screen.height || window.innerHeight);
-          mode = (sw > 0 && sw <= 800) ? "50" : "65";
-        }
+        mode = (ua.indexOf("hisense") !== -1) ? "50" : "65";
       }
       var target = (mode === "50") ? "tv50.html" : "tv65.html";
       location.replace(target + location.search + location.hash);
