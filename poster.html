@@ -139,6 +139,9 @@ button.btn.remote-focus,button.btn:focus{
   var LOAD_TIMEOUT_MS = 25000;
   var IDLE_MS = 60000;
   var LIST = [];
+  var LIST_KEY = "";
+  var CACHE_VER = "";
+  var PRELOADED = {};
   var IDX = 0;
   var PAUSED = false;
   var FIT_MODE = "contain";
@@ -175,6 +178,12 @@ button.btn.remote-focus,button.btn:focus{
   }
   function safeUrl(u){
     try{ return encodeURI(decodeURI(u)); }catch(e){ return u; }
+  }
+  function buildSrc(u){
+    var url = safeUrl(u);
+    if(!CACHE_VER) return url;
+    var sep = (url.indexOf("?") === -1) ? "?" : "&";
+    return url + sep + "v=" + CACHE_VER;
   }
 
   function getStageSize(){
@@ -248,6 +257,18 @@ button.btn.remote-focus,button.btn:focus{
     counter.textContent = LIST.length ? ((IDX + 1) + " / " + LIST.length) : "0 / 0";
   }
 
+  function preloadAll(){
+    for(var i = 0; i < LIST.length; i++){
+      var s = buildSrc(LIST[i]);
+      if(PRELOADED[s]) continue;
+      (function(src){
+        var im = new Image();
+        im.onload = function(){ PRELOADED[src] = im; };
+        im.src = src;
+      })(s);
+    }
+  }
+
   var slideTimer = null;
   var loadTimer = null;
   var reqToken = 0;
@@ -278,9 +299,15 @@ button.btn.remote-focus,button.btn:focus{
     IDX = (n + LIST.length) % LIST.length;
     updateUI();
 
-    var url = safeUrl(LIST[IDX]);
-    var sep = (url.indexOf("?") === -1) ? "?" : "&";
-    var src = url + sep + "v=" + Math.floor(Date.now() / 60000);
+    var src = buildSrc(LIST[IDX]);
+    if(PRELOADED[src]){
+      img.src = src;
+      msg.style.display = "none";
+      img.style.display = "block";
+      fitImage();
+      scheduleNext(SLIDE_MS);
+      return;
+    }
 
     if(img.style.display === "none"){
       msg.style.display = "block";
@@ -300,19 +327,13 @@ button.btn.remote-focus,button.btn:focus{
     loader.onload = function(){
       if(myToken !== reqToken) return;
       clearTimeout(loadTimer);
+      PRELOADED[src] = loader;
       img.src = src;
       msg.style.display = "none";
       img.style.display = "block";
       fitImage();
       scheduleNext(SLIDE_MS);
-
-      if(LIST.length > 1){
-        var nextIdx = (IDX + 1) % LIST.length;
-        var pre = new Image();
-        var nUrl = safeUrl(LIST[nextIdx]);
-        var nSep = (nUrl.indexOf("?") === -1) ? "?" : "&";
-        pre.src = nUrl + nSep + "v=" + Math.floor(Date.now() / 60000);
-      }
+      preloadAll();
     };
 
     loader.onerror = function(){
@@ -377,9 +398,23 @@ button.btn.remote-focus,button.btn:focus{
       if(xhr.status >= 200 && xhr.status < 300){
         try{
           var parsed = JSON.parse(xhr.responseText);
-          LIST = parsePosters(parsed);
-          if(IDX >= LIST.length) IDX = 0;
-          showSlide(IDX);
+          var nextList = parsePosters(parsed);
+          var nextKey = nextList.join("|");
+          var listChanged = (nextKey !== LIST_KEY);
+
+          if(isManual || listChanged){
+            if(isManual){
+              CACHE_VER = String(Date.now());
+              PRELOADED = {};
+            } else if(listChanged && LIST_KEY !== ""){
+              CACHE_VER = String(Date.now());
+              PRELOADED = {};
+            }
+            LIST = nextList;
+            LIST_KEY = nextKey;
+            if(IDX >= LIST.length) IDX = 0;
+            showSlide(IDX);
+          }
           return;
         }catch(e){}
       }
