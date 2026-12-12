@@ -184,7 +184,6 @@ button.btn.remote-focus,button.btn:focus{
     try{ return encodeURI(decodeURI(u)); }catch(e){ return u; }
   }
 
-  // IndexedDB 本地缓存封装
   function openDB(cb){
     var idb = window.indexedDB || window.webkitIndexedDB || window.mozIndexedDB;
     if(!idb){ cb(null); return; }
@@ -445,7 +444,6 @@ button.btn.remote-focus,button.btn:focus{
           displayImageSrc(dataUrl, myToken);
           preloadAllToLocal(false);
         } else {
-          // 如果 Blob 缓存失败，退回直连 URL
           displayImageSrc(safeUrl(url), myToken);
         }
       });
@@ -588,11 +586,12 @@ button.btn.remote-focus,button.btn:focus{
     resetIdle();
   });
 
-  // 电视遥控器导航
+  // 电视遥控器导航（2秒内连按2次返回键强制回选尺寸界面）
   var navNodeList = document.querySelectorAll("#topbar button.btn");
   var NAV_ELS = [];
   for(var ni = 0; ni < navNodeList.length; ni++) NAV_ELS.push(navNodeList[ni]);
   var navIdx = 0;
+  var lastBackTs = 0;
 
   function setNavFocus(i){
     navIdx = (i + NAV_ELS.length) % NAV_ELS.length;
@@ -626,6 +625,16 @@ button.btn.remote-focus,button.btn:focus{
     if(!isEnter && !isSpace && !isBack && !isLeft && !isRight && !isUp && !isDown) return;
 
     resetIdle();
+    if(isBack){
+      var now = Date.now();
+      if(now - lastBackTs < 2000){
+        location.href = "./index.html?reset=1";
+        if(e.preventDefault) e.preventDefault();
+        return;
+      }
+      lastBackTs = now;
+    }
+
     var st = document.getElementById("stage");
     if(hasClass(st, "hide-top")){
       if(isLeft){
